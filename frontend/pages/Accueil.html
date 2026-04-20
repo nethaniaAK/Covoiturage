@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHAREWAY — Accueil</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/global.css">
+  <style>
+    body { background:var(--off-white); }
+
+    .stats-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px; }
+
+    /* Hero banner */
+    .dashboard-hero {
+      background:linear-gradient(135deg,var(--violet) 0%,var(--indigo) 60%,#3730a3 100%);
+      border-radius:var(--radius-xl);padding:36px 40px;
+      margin-bottom:28px;position:relative;overflow:hidden;
+    }
+    .dashboard-hero::before {
+      content:'';position:absolute;inset:0;
+      background:radial-gradient(ellipse at 80% 50%,rgba(236,72,153,.3),transparent 60%);
+    }
+    .dashboard-hero::after {
+      content:'🚗';font-size:120px;
+      position:absolute;right:30px;bottom:-10px;opacity:.15;
+    }
+    .dh-top { display:flex;align-items:center;gap:12px;margin-bottom:16px; }
+    .dh-avatar {
+      width:52px;height:52px;border-radius:50%;
+      background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.4);
+      display:flex;align-items:center;justify-content:center;font-size:22px;
+    }
+    .dh-greeting { color:rgba(255,255,255,.8);font-size:14px; }
+    .dh-name { font-family:var(--font-display);color:#fff;font-size:22px;font-weight:700; }
+    .dh-role { display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border-radius:var(--radius-full);padding:4px 12px;color:#fff;font-size:12px;font-weight:600;margin-top:4px; }
+    .dh-btns { display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:1; }
+    .dh-btn-w { background:#fff;color:var(--violet);border:none;border-radius:var(--radius-full);padding:11px 24px;font-family:var(--font-body);font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .25s; }
+    .dh-btn-w:hover { transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.2); }
+    .dh-btn-o { background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:var(--radius-full);padding:11px 24px;font-family:var(--font-body);font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .25s;backdrop-filter:blur(8px); }
+    .dh-btn-o:hover { background:rgba(255,255,255,.25); }
+
+    /* Section header */
+    .sec-hd { display:flex;align-items:center;justify-content:space-between;margin-bottom:16px; }
+    .sec-title { font-family:var(--font-display);font-size:17px;font-weight:700;color:var(--grey-dark); }
+    .sec-link { font-size:13px;color:var(--violet);text-decoration:none;font-weight:600; }
+    .sec-link:hover { text-decoration:underline; }
+
+    /* Recent trips */
+    .trips-list { display:flex;flex-direction:column;gap:12px; }
+    .trip-item {
+      background:#fff;border:1px solid var(--grey-border);border-radius:var(--radius-lg);
+      padding:16px 20px;display:flex;align-items:center;gap:16px;
+      transition:all .25s;cursor:pointer;
+    }
+    .trip-item:hover { border-color:var(--violet-light,#a78bfa);box-shadow:var(--shadow-md);transform:translateX(4px); }
+    .trip-icon {
+      width:44px;height:44px;border-radius:var(--radius-md);
+      display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;
+    }
+    .trip-icon.offer  { background:rgba(124,58,237,.12); }
+    .trip-icon.demand { background:rgba(236,72,153,.12); }
+    .trip-info { flex:1; }
+    .trip-route { font-size:14px;font-weight:600;color:var(--grey-dark); }
+    .trip-meta  { font-size:12px;color:var(--grey-soft);margin-top:2px; }
+    .trip-right { text-align:right;flex-shrink:0; }
+    .trip-time  { font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--violet); }
+    .trip-places{ font-size:11px;color:var(--grey-soft);margin-top:2px; }
+
+    /* Quick actions */
+    .quick-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px; }
+    .quick-item {
+      background:#fff;border:1px solid var(--grey-border);border-radius:var(--radius-lg);
+      padding:20px 12px;text-align:center;cursor:pointer;text-decoration:none;
+      transition:all .25s;
+    }
+    .quick-item:hover { border-color:var(--violet-light,#a78bfa);box-shadow:var(--shadow-md);transform:translateY(-4px); }
+    .quick-icon { font-size:28px;margin-bottom:8px; }
+    .quick-label { font-size:12px;font-weight:600;color:var(--grey-mid); }
+
+    @media(max-width:640px){
+      .quick-grid{grid-template-columns:repeat(2,1fr);}
+      .dashboard-hero{padding:24px 20px;}
+      .dashboard-hero::after{font-size:80px;right:10px;}
+      .dh-btns{gap:8px;}
+    }
+  </style>
+  <script src="../js/nav.js"></script>
+</head>
+<body>
+<script>injectNav('accueil');</script>
+
+<div class="sw-main">
+  <!-- Topbar -->
+  <div class="sw-topbar">
+    <div>
+      <div class="sw-topbar-title">Accueil</div>
+      <div class="sw-topbar-subtitle">Bienvenue sur votre espace ShareWay</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <a href="Notifications.html" style="font-size:22px;text-decoration:none;position:relative">
+        🔔<span style="position:absolute;top:-4px;right:-4px;width:8px;height:8px;background:var(--rose);border-radius:50%;border:2px solid #fff"></span>
+      </a>
+      <a href="Profil.html" style="text-decoration:none">
+        <div class="sw-avatar-placeholder" style="width:38px;height:38px;font-size:14px">FD</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="sw-content">
+
+    <!-- Hero banner -->
+    <div class="dashboard-hero sw-anim-fadeup">
+      <div class="dh-top">
+        <div class="dh-avatar">👤</div>
+        <div>
+          <div class="dh-greeting">Bonjour,</div>
+          <div class="dh-name">Fatoumata Diallo</div>
+          <div><span class="dh-role">🎒 Passager</span></div>
+        </div>
+      </div>
+      <div class="dh-btns">
+        <a href="Publier.html"    class="dh-btn-w">🚗 Proposer un trajet</a>
+        <a href="Recherches.html" class="dh-btn-o">🔍 Rechercher</a>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid sw-anim-fadeup sw-anim-delay1">
+      <div class="sw-stat sw-stat-violet">
+        <div class="sw-stat-icon">👥</div>
+        <div><div class="sw-stat-value">1 250</div><div class="sw-stat-label">Étudiants inscrits</div></div>
+      </div>
+      <div class="sw-stat sw-stat-indigo">
+        <div class="sw-stat-icon">🚗</div>
+        <div><div class="sw-stat-value">850</div><div class="sw-stat-label">Trajets partagés</div></div>
+      </div>
+      <div class="sw-stat sw-stat-rose">
+        <div class="sw-stat-icon">💬</div>
+        <div><div class="sw-stat-value">3</div><div class="sw-stat-label">Mes conversations</div></div>
+      </div>
+      <div class="sw-stat sw-stat-green">
+        <div class="sw-stat-icon">🌿</div>
+        <div><div class="sw-stat-value">5.2 T</div><div class="sw-stat-label">CO₂ économisé</div></div>
+      </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="sec-hd"><span class="sec-title">Actions rapides</span></div>
+    <div class="quick-grid sw-anim-fadeup sw-anim-delay2">
+      <a href="Publier.html"       class="quick-item"><div class="quick-icon">➕</div><div class="quick-label">Publier</div></a>
+      <a href="Recherches.html"    class="quick-item"><div class="quick-icon">🔍</div><div class="quick-label">Rechercher</div></a>
+      <a href="Messagerie.html"    class="quick-item"><div class="quick-icon">💬</div><div class="quick-label">Messages</div></a>
+      <a href="Notifications.html" class="quick-item"><div class="quick-icon">🔔</div><div class="quick-label">Alertes</div></a>
+    </div>
+
+    <!-- Recent trips -->
+    <div class="sec-hd sw-anim-fadeup sw-anim-delay3">
+      <span class="sec-title">Trajets récents</span>
+      <a href="Recherches.html" class="sec-link">Voir tout →</a>
+    </div>
+    <div class="trips-list">
+      <div class="trip-item" onclick="window.location.href='Recherches.html'">
+        <div class="trip-icon offer">🚗</div>
+        <div class="trip-info">
+          <div class="trip-route">Cotonou Centre → Campus IFRI</div>
+          <div class="trip-meta">Conducteur : Kokou Adjo · 3 places · Aujourd'hui</div>
+        </div>
+        <div class="trip-right">
+          <div class="trip-time">07:30</div>
+          <div class="trip-places"><span class="sw-badge sw-badge-violet">Offre</span></div>
+        </div>
+      </div>
+      <div class="trip-item" onclick="window.location.href='Recherches.html'">
+        <div class="trip-icon demand">🎒</div>
+        <div class="trip-info">
+          <div class="trip-route">Akpakpa → Campus IFRI</div>
+          <div class="trip-meta">Passager : Aïcha M. · Demain</div>
+        </div>
+        <div class="trip-right">
+          <div class="trip-time">08:00</div>
+          <div class="trip-places"><span class="sw-badge sw-badge-rose">Demande</span></div>
+        </div>
+      </div>
+      <div class="trip-item" onclick="window.location.href='Recherches.html'">
+        <div class="trip-icon offer">🚗</div>
+        <div class="trip-info">
+          <div class="trip-route">Fidjrossè → Campus IFRI</div>
+          <div class="trip-meta">Conducteur : Youssouf K. · 2 places · Lundi</div>
+        </div>
+        <div class="trip-right">
+          <div class="trip-time">07:45</div>
+          <div class="trip-places"><span class="sw-badge sw-badge-violet">Offre</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end sw-content -->
+</div><!-- end sw-main -->
+</body>
+</html>

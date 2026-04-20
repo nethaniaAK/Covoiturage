@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHAREWAY — Inscription</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/global.css">
+  <style>
+    body {
+      min-height:100vh;
+      background:linear-gradient(135deg,#0f0a1e 0%,#1a0e35 60%,#0f172a 100%);
+      display:flex;align-items:center;justify-content:center;padding:20px;
+      position:relative;overflow-x:hidden;
+    }
+    .blob{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;}
+    .blob1{width:350px;height:350px;background:rgba(79,70,229,.25);top:-60px;right:-60px;}
+    .blob2{width:300px;height:300px;background:rgba(124,58,237,.2);bottom:-40px;left:-40px;}
+
+    .auth-wrap { position:relative;z-index:2;width:100%;max-width:500px; }
+    .auth-brand { text-align:center;margin-bottom:28px; }
+    .auth-brand .logo-badge {
+      width:52px;height:52px;border-radius:14px;
+      background:linear-gradient(135deg,var(--violet),var(--rose));
+      display:flex;align-items:center;justify-content:center;
+      font-size:22px;margin:0 auto 10px;
+      box-shadow:0 8px 24px rgba(124,58,237,.4);
+    }
+    .auth-brand h1 { font-family:var(--font-display);font-size:26px;font-weight:700;color:#fff;letter-spacing:-1px; }
+    .auth-brand p  { color:rgba(255,255,255,.45);font-size:13px;margin-top:3px; }
+
+    .auth-card {
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.1);
+      border-radius:var(--radius-xl);
+      padding:36px;
+      backdrop-filter:blur(20px);
+    }
+    .auth-title { font-family:var(--font-display);font-size:21px;font-weight:700;color:#fff;margin-bottom:4px; }
+    .auth-sub   { font-size:13px;color:rgba(255,255,255,.45);margin-bottom:26px; }
+
+    /* Progress steps */
+    .steps-bar { display:flex;gap:8px;margin-bottom:28px; }
+    .step-dot {
+      flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.1);
+      transition:background .3s;
+    }
+    .step-dot.active { background:linear-gradient(90deg,var(--violet),var(--rose)); }
+
+    /* Inputs dark */
+    .sw-label { color:rgba(255,255,255,.7); }
+    .sw-input,.sw-select {
+      background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);color:#fff;
+    }
+    .sw-input::placeholder { color:rgba(255,255,255,.3); }
+    .sw-input:focus,.sw-select:focus {
+      border-color:#a78bfa;box-shadow:0 0 0 3px rgba(124,58,237,.2);
+      background:rgba(255,255,255,.1);
+    }
+    .sw-select option { background:#1a0e35;color:#fff; }
+
+    /* 2 colonnes */
+    .form-row { display:grid;grid-template-columns:1fr 1fr;gap:14px; }
+    @media(max-width:480px){ .form-row{grid-template-columns:1fr;} }
+
+    .sw-btn-primary { width:100%;justify-content:center;padding:14px;font-size:15px; }
+
+    /* Passwordstrength */
+    .pw-strength { display:flex;gap:4px;margin-top:6px; }
+    .pw-bar { flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.1);transition:.3s; }
+    .pw-bar.weak { background:#ef4444; }
+    .pw-bar.medium { background:#f59e0b; }
+    .pw-bar.strong { background:#10b981; }
+
+    .auth-footer { text-align:center;margin-top:22px; }
+    .auth-footer p { font-size:14px;color:rgba(255,255,255,.45); }
+    .auth-footer a { color:#a78bfa;text-decoration:none;font-weight:600; }
+    .auth-footer a:hover { text-decoration:underline; }
+
+    .terms { font-size:12px;color:rgba(255,255,255,.3);text-align:center;margin-top:16px; }
+    .terms a { color:#a78bfa;text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+
+  <div class="auth-wrap sw-anim-fadeup">
+    <div class="auth-brand">
+      <div class="logo-badge">🚗</div>
+      <h1>SHAREWAY</h1>
+      <p>Covoiturage étudiant IFRI · UAC</p>
+    </div>
+
+    <div class="auth-card">
+      <h2 class="auth-title">Créer un compte</h2>
+      <p class="auth-sub">Rejoignez la communauté SHAREWAY de l'IFRI</p>
+
+      <div class="steps-bar">
+        <div class="step-dot active" id="dot1"></div>
+        <div class="step-dot" id="dot2"></div>
+      </div>
+
+      <form onsubmit="handleRegister(event)">
+        <div class="form-row">
+          <div class="sw-form-group">
+            <label class="sw-label">Nom</label>
+            <input type="text" class="sw-input" id="lastname" placeholder="DIALLO" required>
+          </div>
+          <div class="sw-form-group">
+            <label class="sw-label">Prénom</label>
+            <input type="text" class="sw-input" id="firstname" placeholder="Fatoumata" required>
+          </div>
+        </div>
+
+        <div class="sw-form-group">
+          <label class="sw-label">Adresse email</label>
+          <input type="email" class="sw-input" id="email" placeholder="votre@email.com" required>
+        </div>
+
+        <div class="sw-form-group">
+          <label class="sw-label">Numéro de téléphone</label>
+          <input type="tel" class="sw-input" id="phone" placeholder="+229 XX XX XX XX" required>
+        </div>
+
+        <div class="sw-form-group">
+          <label class="sw-label">Mot de passe</label>
+          <input type="password" class="sw-input" id="password" placeholder="Min. 8 caractères" required
+            oninput="checkStrength(this.value)">
+          <div class="pw-strength">
+            <div class="pw-bar" id="pw1"></div>
+            <div class="pw-bar" id="pw2"></div>
+            <div class="pw-bar" id="pw3"></div>
+          </div>
+        </div>
+
+        <div class="sw-form-group">
+          <label class="sw-label">Confirmer le mot de passe</label>
+          <input type="password" class="sw-input" id="password2" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" class="sw-btn sw-btn-primary">Créer mon compte →</button>
+      </form>
+
+      <p class="terms">En vous inscrivant, vous acceptez les <a href="#">Conditions d'utilisation</a> et la <a href="#">Politique de confidentialité</a>.</p>
+
+      <div class="auth-footer">
+        <p>Déjà un compte ? <a href="Connexion.html">Se connecter</a></p>
+        <p style="margin-top:10px"><a href="1erePage.html" style="color:rgba(255,255,255,.35);font-size:13px">← Retour à l'accueil</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function checkStrength(val) {
+      const bars = [document.getElementById('pw1'), document.getElementById('pw2'), document.getElementById('pw3')];
+      bars.forEach(b => { b.className = 'pw-bar'; });
+      if (!val) return;
+      if (val.length >= 4)  bars[0].classList.add('weak');
+      if (val.length >= 8)  bars[1].classList.add('medium');
+      if (val.length >= 12 && /[A-Z]/.test(val) && /[0-9]/.test(val)) bars[2].classList.add('strong');
+    }
+    function handleRegister(e) {
+      e.preventDefault();
+      const p1 = document.getElementById('password').value;
+      const p2 = document.getElementById('password2').value;
+      if (p1 !== p2) { alert('Les mots de passe ne correspondent pas.'); return; }
+      // TODO: appel API POST /api/auth/register/
+      window.location.href = 'CompletionProfil.html';
+    }
+  </script>
+</body>
+</html>

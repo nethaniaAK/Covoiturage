@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHAREWAY — Covoiturage étudiant IFRI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/global.css">
+  <style>
+    body { background:linear-gradient(135deg,#0f0a1e 0%,#1a0e35 50%,#0f172a 100%); color:#fff; }
+
+    /* NAV */
+    .sw-nav-top {
+      position:fixed;top:0;left:0;right:0;z-index:99;
+      padding:16px 40px;
+      display:flex;align-items:center;justify-content:space-between;
+      background:rgba(15,10,30,.8);backdrop-filter:blur(16px);
+      border-bottom:1px solid rgba(255,255,255,.07);
+    }
+    .sw-nav-top .logo-t { font-family:var(--font-display);font-size:22px;font-weight:700;color:#fff; }
+    .sw-nav-top .logo-t span { color:var(--violet-light,#a78bfa); }
+    .sw-nav-links { display:flex;gap:32px;align-items:center; }
+    .sw-nav-links a { color:rgba(255,255,255,.6);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s; }
+    .sw-nav-links a:hover { color:#fff; }
+    .sw-nav-cta { display:flex;gap:12px;align-items:center; }
+
+    /* HERO */
+    .hero {
+      min-height:100vh;display:flex;align-items:center;justify-content:center;
+      position:relative;overflow:hidden;padding:120px 24px 80px;
+    }
+    .hero::before {
+      content:'';position:absolute;inset:0;
+      background:
+        radial-gradient(ellipse at 20% 30%,rgba(124,58,237,.4) 0%,transparent 55%),
+        radial-gradient(ellipse at 80% 70%,rgba(79,70,229,.35) 0%,transparent 55%),
+        radial-gradient(ellipse at 60% 5%,rgba(236,72,153,.25) 0%,transparent 40%);
+      pointer-events:none;
+    }
+    /* grid pattern */
+    .hero::after {
+      content:'';position:absolute;inset:0;
+      background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+                       linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+      background-size:40px 40px; pointer-events:none;
+    }
+    .hero-inner { position:relative;z-index:2;text-align:center;max-width:880px;margin:0 auto; }
+    .hero-pill {
+      display:inline-flex;align-items:center;gap:8px;
+      background:rgba(124,58,237,.18);border:1px solid rgba(124,58,237,.35);
+      color:#c4b5fd;border-radius:9999px;padding:7px 18px;
+      font-size:13px;font-weight:600;margin-bottom:28px;
+      backdrop-filter:blur(8px);
+    }
+    .hero-pill::before { content:'✦';font-size:10px; }
+    .hero h1 {
+      font-family:var(--font-display);
+      font-size:clamp(2.6rem,6.5vw,4.8rem);font-weight:800;
+      line-height:1.08;letter-spacing:-2px;margin-bottom:24px;color:#fff;
+    }
+    .hero h1 .grad {
+      background:linear-gradient(135deg,#a78bfa 0%,#ec4899 100%);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+    }
+    .hero p {
+      font-size:clamp(1rem,2vw,1.2rem);color:rgba(255,255,255,.65);
+      max-width:620px;margin:0 auto 44px;line-height:1.7;
+    }
+    .hero-btns { display:flex;gap:14px;justify-content:center;flex-wrap:wrap; }
+
+    /* STATS STRIP */
+    .stats-strip {
+      display:flex;justify-content:center;gap:48px;flex-wrap:wrap;
+      padding:24px 40px;
+      background:rgba(255,255,255,.04);
+      border-top:1px solid rgba(255,255,255,.07);
+      border-bottom:1px solid rgba(255,255,255,.07);
+      margin-top:0;
+    }
+    .stat-item { text-align:center; }
+    .stat-item .val { font-family:var(--font-display);font-size:28px;font-weight:800;color:#fff; }
+    .stat-item .lbl { font-size:12px;color:rgba(255,255,255,.45);margin-top:2px; }
+
+    /* SECTIONS */
+    section { padding:80px 40px;max-width:1200px;margin:0 auto; }
+    .section-label {
+      display:inline-block;
+      background:rgba(124,58,237,.18);border:1px solid rgba(124,58,237,.3);
+      color:#a78bfa;border-radius:9999px;padding:5px 16px;
+      font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;
+      margin-bottom:16px;
+    }
+    .section-title {
+      font-family:var(--font-display);font-size:clamp(1.8rem,3.5vw,2.8rem);
+      font-weight:800;color:#fff;margin-bottom:12px;letter-spacing:-1px;
+    }
+    .section-sub { color:rgba(255,255,255,.55);font-size:16px;max-width:560px;line-height:1.6; }
+
+    /* FEATURES GRID */
+    .features-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin-top:44px; }
+
+    /* STEPS */
+    .steps { display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;margin-top:44px;position:relative; }
+    .step {
+      background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);
+      border-radius:var(--radius-lg);padding:28px;
+      transition:all .3s;position:relative;overflow:hidden;
+    }
+    .step::before {
+      content:'';position:absolute;top:0;left:0;right:0;height:3px;
+      background:linear-gradient(90deg,var(--violet),var(--rose));
+    }
+    .step:hover { background:rgba(124,58,237,.12);transform:translateY(-6px);border-color:rgba(124,58,237,.3); }
+    .step-num {
+      font-family:var(--font-display);font-size:42px;font-weight:800;
+      color:rgba(124,58,237,.25);margin-bottom:16px;line-height:1;
+    }
+    .step h3 { font-size:17px;font-weight:700;color:#fff;margin-bottom:8px; }
+    .step p  { font-size:14px;color:rgba(255,255,255,.55);line-height:1.6; }
+
+    /* TESTIMONIALS */
+    .testi-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:44px; }
+    .testi-card {
+      background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+      border-radius:var(--radius-lg);padding:24px;
+      transition:all .3s;
+    }
+    .testi-card:hover { background:rgba(124,58,237,.12);border-color:rgba(124,58,237,.25); }
+    .testi-quote { font-size:40px;line-height:.5;color:rgba(124,58,237,.4);margin-bottom:12px;font-family:Georgia,serif; }
+    .testi-text { font-size:14px;color:rgba(255,255,255,.7);line-height:1.7;font-style:italic;margin-bottom:16px; }
+    .testi-author { display:flex;align-items:center;gap:10px; }
+    .testi-avatar {
+      width:38px;height:38px;border-radius:50%;
+      background:linear-gradient(135deg,var(--violet),var(--rose));
+      display:flex;align-items:center;justify-content:center;
+      font-weight:700;font-size:14px;color:#fff;flex-shrink:0;
+    }
+    .testi-name { font-size:13px;font-weight:700;color:#fff; }
+    .testi-role { font-size:12px;color:rgba(255,255,255,.4); }
+
+    /* CTA BANNER */
+    .cta-banner {
+      margin:0 40px 80px;
+      background:linear-gradient(135deg,var(--violet),var(--indigo));
+      border-radius:var(--radius-xl);padding:60px;text-align:center;
+      position:relative;overflow:hidden;
+    }
+    .cta-banner::before {
+      content:'';position:absolute;inset:0;
+      background:radial-gradient(ellipse at 70% 50%,rgba(236,72,153,.3),transparent 60%);
+      pointer-events:none;
+    }
+    .cta-banner h2 { font-family:var(--font-display);font-size:2.2rem;font-weight:800;color:#fff;margin-bottom:12px;position:relative; }
+    .cta-banner p  { color:rgba(255,255,255,.75);font-size:16px;margin-bottom:32px;position:relative; }
+    .cta-banner-btns { display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative; }
+    .sw-btn-white { background:#fff;color:var(--violet);font-weight:700; }
+    .sw-btn-white:hover { transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.2); }
+    .sw-btn-white-outline { background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3); }
+    .sw-btn-white-outline:hover { background:rgba(255,255,255,.25);transform:translateY(-2px); }
+
+    /* FOOTER */
+    footer {
+      background:rgba(0,0,0,.4);border-top:1px solid rgba(255,255,255,.07);
+      padding:48px 40px 24px;
+    }
+    .footer-grid { display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:40px;max-width:1200px;margin:0 auto 40px; }
+    .footer-brand-name { font-family:var(--font-display);font-size:22px;font-weight:700;color:#fff;margin-bottom:10px; }
+    .footer-desc { font-size:13px;color:rgba(255,255,255,.45);line-height:1.7;max-width:280px; }
+    .footer-col h4 { font-size:13px;font-weight:700;color:#fff;margin-bottom:16px;text-transform:uppercase;letter-spacing:.8px; }
+    .footer-col ul { list-style:none; }
+    .footer-col li { margin-bottom:10px; }
+    .footer-col a { color:rgba(255,255,255,.45);text-decoration:none;font-size:13px;transition:color .2s; }
+    .footer-col a:hover { color:#a78bfa; }
+    .footer-bottom { text-align:center;font-size:12px;color:rgba(255,255,255,.3);max-width:1200px;margin:0 auto;border-top:1px solid rgba(255,255,255,.07);padding-top:20px; }
+
+    @media(max-width:900px){
+      .sw-nav-links{display:none}
+      .footer-grid{grid-template-columns:1fr 1fr}
+      section{padding:60px 20px}
+      .stats-strip{gap:24px;padding:20px}
+      .cta-banner{margin:0 16px 60px;padding:40px 24px}
+    }
+    @media(max-width:600px){
+      .footer-grid{grid-template-columns:1fr}
+      .sw-nav-top{padding:14px 20px}
+      .cta-banner h2{font-size:1.7rem}
+    }
+  </style>
+</head>
+<body>
+  <!-- NAV -->
+  <nav class="sw-nav-top">
+    <div class="logo-t">SHARE<span>WAY</span></div>
+    <div class="sw-nav-links">
+      <a href="#fonctionnement">Comment ça marche</a>
+      <a href="#avantages">Avantages</a>
+      <a href="#temoignages">Témoignages</a>
+    </div>
+    <div class="sw-nav-cta">
+      <a href="Connexion.html" class="sw-btn sw-btn-ghost" style="color:#a78bfa;border-color:rgba(124,58,237,.3)">Se connecter</a>
+      <a href="Inscription.html" class="sw-btn sw-btn-primary">Commencer</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner sw-anim-fadeup">
+      <div class="hero-pill">Projet IFRI_comotorage · UAC Abomey-Calavi</div>
+      <h1>Partagez vos trajets,<br><span class="grad">économisez ensemble</span></h1>
+      <p>La plateforme de covoiturage pensée pour les étudiants de l'IFRI. Trouvez des conducteurs ou des passagers sur votre itinéraire quotidien vers le campus.</p>
+      <div class="hero-btns">
+        <a href="Inscription.html" class="sw-btn sw-btn-primary sw-btn-lg">Créer un compte</a>
+        <a href="Connexion.html"  class="sw-btn sw-btn-outline sw-btn-lg" style="color:#fff;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.07)">Se connecter</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-strip">
+    <div class="stat-item"><div class="val">1 250+</div><div class="lbl">Étudiants inscrits</div></div>
+    <div class="stat-item"><div class="val">850+</div><div class="lbl">Trajets partagés</div></div>
+    <div class="stat-item"><div class="val">5.2 T</div><div class="lbl">CO₂ économisé</div></div>
+    <div class="stat-item"><div class="val">75%</div><div class="lbl">Économies sur les trajets</div></div>
+  </div>
+
+  <!-- AVANTAGES -->
+  <section id="avantages">
+    <div style="max-width:560px">
+      <span class="section-label">Pourquoi SHAREWAY ?</span>
+      <h2 class="section-title">La mobilité étudiante, repensée</h2>
+      <p class="section-sub">Plus économique, plus écologique, plus social. SHAREWAY connecte les bons trajets aux bonnes personnes.</p>
+    </div>
+    <div class="features-grid">
+      <div class="sw-feature sw-anim-fadeup sw-anim-delay1">
+        <div class="sw-feature-icon">💸</div>
+        <h3>Jusqu'à 75% d'économies</h3>
+        <p>Partagez les frais d'essence et réduisez drastiquement vos dépenses de transport quotidien.</p>
+      </div>
+      <div class="sw-feature sw-anim-fadeup sw-anim-delay2">
+        <div class="sw-feature-icon">🤖</div>
+        <h3>Matching intelligent</h3>
+        <p>Notre algorithme analyse la proximité géographique et les horaires pour vous proposer les meilleurs partenaires.</p>
+      </div>
+      <div class="sw-feature sw-anim-fadeup sw-anim-delay3">
+        <div class="sw-feature-icon">💬</div>
+        <h3>Messagerie intégrée</h3>
+        <p>Coordonnez les détails de vos trajets directement dans l'application, sans quitter la plateforme.</p>
+      </div>
+      <div class="sw-feature sw-anim-fadeup">
+        <div class="sw-feature-icon">🌿</div>
+        <h3>Éco-responsable</h3>
+        <p>Moins de voitures = moins de pollution. Contribuez à un campus plus vert et plus durable.</p>
+      </div>
+      <div class="sw-feature sw-anim-fadeup sw-anim-delay1">
+        <div class="sw-feature-icon">🔒</div>
+        <h3>Communauté sécurisée</h3>
+        <p>Réservé aux étudiants de l'IFRI vérifiés. Voyagez en toute confiance avec vos camarades.</p>
+      </div>
+      <div class="sw-feature sw-anim-fadeup sw-anim-delay2">
+        <div class="sw-feature-icon">📱</div>
+        <h3>Mobile-first</h3>
+        <p>Interface conçue pour votre smartphone, utilisable partout, même avec une connexion limitée.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE -->
+  <section id="fonctionnement" style="background:rgba(0,0,0,.15);max-width:100%;padding:80px 40px">
+    <div style="max-width:1200px;margin:0 auto">
+      <div style="max-width:560px;margin-bottom:0">
+        <span class="section-label">En 4 étapes</span>
+        <h2 class="section-title">Aussi simple que ça</h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <h3>Créez votre profil</h3>
+          <p>Inscrivez-vous en 2 minutes. Indiquez si vous êtes conducteur ou passager, votre point de départ habituel et vos horaires.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <h3>Publiez ou cherchez</h3>
+          <p>Proposez un trajet ou recherchez parmi les offres disponibles. Filtrez par heure et itinéraire.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <h3>Votre match parfait</h3>
+          <p>L'algorithme analyse la proximité géographique et la compatibilité des horaires pour vous trouver le meilleur partenaire.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <h3>Partez en confiance</h3>
+          <p>Coordonnez via la messagerie intégrée et partez à l'IFRI ensemble, simplement et en toute sécurité.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEMOIGNAGES -->
+  <section id="temoignages">
+    <span class="section-label">Témoignages</span>
+    <h2 class="section-title">Ce qu'ils en disent</h2>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-quote">"</div>
+        <p class="testi-text">Grâce à SHAREWAY, je n'ai plus besoin de stresser pour trouver un taxi le matin. Je pars avec mes camarades et on arrive toujours à l'heure à l'IFRI.</p>
+        <div class="testi-author">
+          <div class="testi-avatar">FD</div>
+          <div><div class="testi-name">Fatoumata D.</div><div class="testi-role">2ème année IA</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-quote">"</div>
+        <p class="testi-text">Je propose mon véhicule sur la plateforme et ça me permet de partager les frais d'essence. En plus, j'ai fait de super rencontres avec des étudiants d'autres filières.</p>
+        <div class="testi-author">
+          <div class="testi-avatar">YK</div>
+          <div><div class="testi-name">Youssouf K.</div><div class="testi-role">3ème année GL</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-quote">"</div>
+        <p class="testi-text">En tant que nouvelle étudiante, SHAREWAY m'a permis de rencontrer des gens de ma promo avant même les cours. L'interface est vraiment intuitive !</p>
+        <div class="testi-author">
+          <div class="testi-avatar">AM</div>
+          <div><div class="testi-name">Aïcha M.</div><div class="testi-role">1ère année SI</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="cta-banner">
+    <h2>Prêt à rejoindre la communauté ?</h2>
+    <p>Rejoignez plus de 1 250 étudiants qui partagent déjà leurs trajets quotidiens vers l'IFRI.</p>
+    <div class="cta-banner-btns">
+      <a href="Inscription.html" class="sw-btn sw-btn-white sw-btn-lg">Créer mon compte</a>
+      <a href="Connexion.html"  class="sw-btn sw-btn-white-outline sw-btn-lg">Se connecter</a>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-name">SHAREWAY</div>
+        <p class="footer-desc">La solution de covoiturage pensée pour les étudiants de l'IFRI — UAC. Économique, écologique et convivial.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="Accueil.html">Accueil</a></li>
+          <li><a href="Recherches.html">Rechercher un trajet</a></li>
+          <li><a href="Publier.html">Proposer un trajet</a></li>
+          <li><a href="messagerie.html">Messagerie</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>À propos</h4>
+        <ul>
+          <li><a href="#">Notre mission</a></li>
+          <li><a href="#">Comment ça marche</a></li>
+          <li><a href="#">Confidentialité</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2025 SHAREWAY — IFRI_comotorage · Université d'Abomey-Calavi · Projet PIL1 2024-2025</div>
+  </footer>
+</body>
+</html>

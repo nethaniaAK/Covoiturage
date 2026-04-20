@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHAREWAY — Rechercher un trajet</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/global.css">
+  <style>
+    body { background:var(--off-white); }
+
+    /* Topbar search */
+    .search-bar {
+      background:#fff;border:1.5px solid var(--grey-border);border-radius:var(--radius-full);
+      padding:12px 20px;display:flex;align-items:center;gap:12px;
+      margin-bottom:20px;transition:border-color .2s,box-shadow .2s;
+    }
+    .search-bar:focus-within { border-color:var(--violet);box-shadow:0 0 0 3px rgba(124,58,237,.1); }
+    .search-bar input {
+      flex:1;border:none;outline:none;font-family:var(--font-body);font-size:14px;
+      color:var(--grey-dark);background:transparent;
+    }
+    .search-bar input::placeholder { color:#9ca3af; }
+
+    /* Filters */
+    .filter-row {
+      display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;align-items:center;
+    }
+    .filter-chip {
+      padding:7px 16px;border-radius:var(--radius-full);
+      border:1.5px solid var(--grey-border);background:#fff;
+      font-size:13px;font-weight:600;color:var(--grey-mid);
+      cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;
+    }
+    .filter-chip:hover { border-color:var(--violet-light,#a78bfa);color:var(--violet); }
+    .filter-chip.active { background:rgba(124,58,237,.1);border-color:var(--violet);color:var(--violet); }
+    .filter-input {
+      padding:7px 14px;border-radius:var(--radius-full);
+      border:1.5px solid var(--grey-border);background:#fff;
+      font-family:var(--font-body);font-size:13px;color:var(--grey-dark);outline:none;cursor:pointer;
+    }
+    .filter-input:focus { border-color:var(--violet); }
+
+    /* Section */
+    .results-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:14px; }
+    .results-count { font-size:13px;color:var(--grey-soft); }
+    .results-sort { font-size:13px;color:var(--violet);cursor:pointer;font-weight:600; }
+
+    /* Tabs */
+    .tabs { display:flex;gap:4px;background:#f3f4f6;border-radius:var(--radius-md);padding:4px;margin-bottom:20px;width:fit-content; }
+    .tab {
+      padding:8px 20px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;
+      color:var(--grey-soft);cursor:pointer;transition:all .2s;border:none;background:none;
+      font-family:var(--font-body);
+    }
+    .tab.active { background:#fff;color:var(--violet);box-shadow:var(--shadow-sm); }
+
+    /* Result card */
+    .result-card {
+      background:#fff;border:1px solid var(--grey-border);border-radius:var(--radius-lg);
+      padding:20px 24px;margin-bottom:14px;
+      display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;
+      transition:all .25s;cursor:pointer;position:relative;overflow:hidden;
+    }
+    .result-card::before {
+      content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+      background:linear-gradient(180deg,var(--violet),var(--rose));opacity:0;transition:opacity .2s;
+    }
+    .result-card:hover { border-color:var(--violet-light,#a78bfa);box-shadow:var(--shadow-md);transform:translateX(4px); }
+    .result-card:hover::before { opacity:1; }
+    .rc-avatar {
+      width:50px;height:50px;border-radius:50%;
+      background:linear-gradient(135deg,var(--violet),var(--rose));
+      display:flex;align-items:center;justify-content:center;
+      font-weight:700;font-size:16px;color:#fff;flex-shrink:0;
+      border:2px solid rgba(124,58,237,.2);
+    }
+    .rc-user { font-size:14px;font-weight:700;color:var(--grey-dark);margin-bottom:4px; }
+    .rc-route {
+      display:flex;align-items:center;gap:8px;
+      font-size:13px;color:var(--grey-mid);margin-bottom:6px;
+    }
+    .rc-dot-from { width:8px;height:8px;border-radius:50%;background:var(--violet);flex-shrink:0; }
+    .rc-dot-to   { width:8px;height:8px;border-radius:50%;background:var(--rose);flex-shrink:0; }
+    .rc-arrow    { color:var(--grey-border);font-size:12px; }
+    .rc-tags     { display:flex;gap:6px;flex-wrap:wrap; }
+    .rc-right    { text-align:right;flex-shrink:0; }
+    .rc-time { font-family:var(--font-display);font-size:22px;font-weight:800;color:var(--violet); }
+    .rc-date { font-size:11px;color:var(--grey-soft);margin-bottom:10px; }
+    .rc-cta { padding:7px 16px;font-size:12px; }
+
+    /* Score bar */
+    .score-bar { display:flex;align-items:center;gap:6px;margin-top:4px; }
+    .score-label { font-size:11px;color:var(--grey-soft);width:60px; }
+    .score-fill  { height:4px;border-radius:2px;background:linear-gradient(90deg,var(--violet),var(--rose)); }
+    .score-pct   { font-size:11px;font-weight:700;color:var(--violet);width:32px;text-align:right; }
+
+    /* Empty state */
+    .empty { text-align:center;padding:60px 20px; }
+    .empty-icon { font-size:60px;margin-bottom:16px; }
+    .empty h3 { font-family:var(--font-display);font-size:20px;color:var(--grey-mid);margin-bottom:8px; }
+    .empty p  { font-size:14px;color:var(--grey-soft);margin-bottom:24px; }
+
+    @media(max-width:600px){
+      .result-card { grid-template-columns:auto 1fr;gap:12px; }
+      .rc-right { grid-column:1/-1;display:flex;align-items:center;justify-content:space-between; }
+      .rc-time  { font-size:18px; }
+    }
+  </style>
+  <script src="../js/nav.js"></script>
+</head>
+<body>
+<script>injectNav('recherches');</script>
+
+<div class="sw-main">
+  <div class="sw-topbar">
+    <div>
+      <div class="sw-topbar-title">Rechercher</div>
+      <div class="sw-topbar-subtitle">Trouvez votre trajet idéal</div>
+    </div>
+    <a href="Profil.html" style="text-decoration:none">
+      <div class="sw-avatar-placeholder" style="width:38px;height:38px;font-size:14px">FD</div>
+    </a>
+  </div>
+
+  <div class="sw-content">
+
+    <!-- Search bar -->
+    <div class="search-bar sw-anim-fadeup">
+      <span style="font-size:18px;color:var(--grey-soft)">🔍</span>
+      <input type="text" id="searchInput" placeholder="Rechercher un point de départ, un conducteur…" oninput="filterResults()">
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-row sw-anim-fadeup sw-anim-delay1">
+      <button class="filter-chip active" onclick="toggleFilter(this,'offres')">🚗 Offres</button>
+      <button class="filter-chip"        onclick="toggleFilter(this,'demandes')">🎒 Demandes</button>
+      <input type="date" class="filter-input" id="filterDate" onchange="filterResults()">
+      <input type="time" class="filter-input" id="filterTime" placeholder="Heure" onchange="filterResults()">
+      <button class="filter-chip" onclick="clearFilters()">✕ Effacer</button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this,'tous')">Tous</button>
+      <button class="tab"        onclick="switchTab(this,'matches')">💜 Mes matches</button>
+    </div>
+
+    <!-- Results header -->
+    <div class="results-header">
+      <span class="results-count" id="resultsCount">3 résultats trouvés</span>
+      <span class="results-sort" onclick="">Trier par pertinence ↕</span>
+    </div>
+
+    <!-- Results -->
+    <div id="resultsList">
+
+      <div class="result-card sw-anim-fadeup" data-type="offre" data-heure="07:30">
+        <div class="rc-avatar">KA</div>
+        <div>
+          <div class="rc-user">Kokou Adjo <span class="sw-badge sw-badge-violet" style="margin-left:8px">Conducteur</span></div>
+          <div class="rc-route">
+            <span class="rc-dot-from"></span>
+            Cotonou Centre
+            <span class="rc-arrow">→</span>
+            <span class="rc-dot-to"></span>
+            Campus IFRI
+          </div>
+          <div class="rc-tags">
+            <span class="sw-badge sw-badge-grey">🪑 3 places</span>
+            <span class="sw-badge sw-badge-indigo">Toyota Corolla</span>
+          </div>
+          <div class="score-bar">
+            <span class="score-label">Pertinence</span>
+            <div style="flex:1;height:4px;background:#e5e7eb;border-radius:2px">
+              <div class="score-fill" style="width:92%"></div>
+            </div>
+            <span class="score-pct">92%</span>
+          </div>
+        </div>
+        <div class="rc-right">
+          <div class="rc-time">07:30</div>
+          <div class="rc-date">Aujourd'hui · Lun</div>
+          <a href="Messagerie.html" class="sw-btn sw-btn-primary rc-cta">Contacter</a>
+        </div>
+      </div>
+
+      <div class="result-card sw-anim-fadeup sw-anim-delay1" data-type="demande" data-heure="08:00">
+        <div class="rc-avatar" style="background:linear-gradient(135deg,var(--rose),#be185d)">AM</div>
+        <div>
+          <div class="rc-user">Aïcha Mensah <span class="sw-badge sw-badge-rose" style="margin-left:8px">Passagère</span></div>
+          <div class="rc-route">
+            <span class="rc-dot-from"></span>
+            Akpakpa
+            <span class="rc-arrow">→</span>
+            <span class="rc-dot-to"></span>
+            Campus IFRI
+          </div>
+          <div class="rc-tags">
+            <span class="sw-badge sw-badge-grey">1 passager</span>
+            <span class="sw-badge sw-badge-green">1ère année SI</span>
+          </div>
+          <div class="score-bar">
+            <span class="score-label">Pertinence</span>
+            <div style="flex:1;height:4px;background:#e5e7eb;border-radius:2px">
+              <div class="score-fill" style="width:78%"></div>
+            </div>
+            <span class="score-pct">78%</span>
+          </div>
+        </div>
+        <div class="rc-right">
+          <div class="rc-time">08:00</div>
+          <div class="rc-date">Demain · Mar</div>
+          <a href="Messagerie.html" class="sw-btn sw-btn-primary rc-cta">Contacter</a>
+        </div>
+      </div>
+
+      <div class="result-card sw-anim-fadeup sw-anim-delay2" data-type="offre" data-heure="07:45">
+        <div class="rc-avatar" style="background:linear-gradient(135deg,var(--indigo),var(--violet))">YK</div>
+        <div>
+          <div class="rc-user">Youssouf Kader <span class="sw-badge sw-badge-violet" style="margin-left:8px">Conducteur</span></div>
+          <div class="rc-route">
+            <span class="rc-dot-from"></span>
+            Fidjrossè
+            <span class="rc-arrow">→</span>
+            <span class="rc-dot-to"></span>
+            Campus IFRI
+          </div>
+          <div class="rc-tags">
+            <span class="sw-badge sw-badge-grey">🪑 2 places</span>
+            <span class="sw-badge sw-badge-indigo">Honda Civic</span>
+          </div>
+          <div class="score-bar">
+            <span class="score-label">Pertinence</span>
+            <div style="flex:1;height:4px;background:#e5e7eb;border-radius:2px">
+              <div class="score-fill" style="width:85%"></div>
+            </div>
+            <span class="score-pct">85%</span>
+          </div>
+        </div>
+        <div class="rc-right">
+          <div class="rc-time">07:45</div>
+          <div class="rc-date">Lundi</div>
+          <a href="Messagerie.html" class="sw-btn sw-btn-primary rc-cta">Contacter</a>
+        </div>
+      </div>
+
+    </div><!-- end results list -->
+
+  </div>
+</div>
+
+<script>
+  function toggleFilter(el, type) {
+    el.classList.toggle('active');
+    filterResults();
+  }
+  function clearFilters() {
+    document.querySelectorAll('.filter-chip').forEach(c => {
+      if (c.textContent.includes('Effacer')) return;
+      c.classList.remove('active');
+    });
+    document.getElementById('filterDate').value = '';
+    document.getElementById('filterTime').value = '';
+    filterResults();
+  }
+  function filterResults() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const cards = document.querySelectorAll('.result-card');
+    let count = 0;
+    cards.forEach(card => {
+      const text = card.innerText.toLowerCase();
+      const show = !q || text.includes(q);
+      card.style.display = show ? '' : 'none';
+      if (show) count++;
+    });
+    document.getElementById('resultsCount').textContent = count + ' résultat(s) trouvé(s)';
+  }
+  function switchTab(el, tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+</script>
+</body>
+</html>

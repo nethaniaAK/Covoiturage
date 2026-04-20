@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHAREWAY — Mon Profil</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/global.css">
+  <style>
+    body { background:var(--off-white); }
+
+    /* Hero profil */
+    .profile-hero {
+      background:linear-gradient(135deg,var(--violet) 0%,var(--indigo) 60%,#3730a3 100%);
+      margin:-32px -32px 0;padding:40px 32px 80px;
+      position:relative;overflow:hidden;
+    }
+    .profile-hero::before {
+      content:'';position:absolute;inset:0;
+      background:radial-gradient(ellipse at 80% 50%,rgba(236,72,153,.3),transparent 60%);
+    }
+    .profile-hero::after {
+      content:'';position:absolute;inset:0;
+      background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);
+      background-size:20px 20px;
+    }
+    .ph-inner { position:relative;z-index:2;display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap; }
+    .ph-avatar-wrap { position:relative; }
+    .ph-avatar {
+      width:90px;height:90px;border-radius:50%;
+      background:rgba(255,255,255,.2);border:4px solid rgba(255,255,255,.5);
+      display:flex;align-items:center;justify-content:center;
+      font-size:34px;font-weight:800;color:#fff;overflow:hidden;cursor:pointer;
+    }
+    .ph-avatar img { width:100%;height:100%;object-fit:cover;display:none; }
+    .ph-edit-avatar {
+      position:absolute;bottom:0;right:0;
+      width:28px;height:28px;border-radius:50%;
+      background:var(--rose);border:2px solid #fff;
+      display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;
+    }
+    .ph-info { flex:1; }
+    .ph-name { font-family:var(--font-display);font-size:26px;font-weight:800;color:#fff;margin-bottom:4px; }
+    .ph-role { display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border-radius:var(--radius-full);padding:4px 14px;color:#fff;font-size:13px;font-weight:600;margin-bottom:8px; }
+    .ph-meta { display:flex;gap:16px;flex-wrap:wrap; }
+    .ph-meta span { font-size:13px;color:rgba(255,255,255,.7);display:flex;align-items:center;gap:6px; }
+    .ph-actions { display:flex;gap:10px;flex-wrap:wrap; }
+
+    /* Stat mini strip */
+    .ph-stats {
+      display:grid;grid-template-columns:repeat(3,1fr);
+      background:#fff;border:1px solid var(--grey-border);border-radius:var(--radius-lg);
+      margin:0 0 24px;overflow:hidden;
+      position:relative;z-index:1;margin-top:-40px;
+    }
+    .ph-stat { padding:18px;text-align:center;border-right:1px solid var(--grey-border); }
+    .ph-stat:last-child { border-right:none; }
+    .ph-stat-val { font-family:var(--font-display);font-size:22px;font-weight:800;color:var(--violet); }
+    .ph-stat-lbl { font-size:11px;color:var(--grey-soft);margin-top:2px; }
+
+    /* Sections */
+    .profile-grid { display:grid;grid-template-columns:1fr 1fr;gap:20px; }
+    @media(max-width:700px){ .profile-grid{grid-template-columns:1fr;} }
+
+    /* Editable field */
+    .edit-field {
+      display:flex;align-items:center;gap:10px;
+      padding:12px 0;border-bottom:1px solid var(--grey-border);
+    }
+    .edit-field:last-child { border-bottom:none; }
+    .ef-label { font-size:12px;font-weight:700;color:var(--grey-soft);width:110px;flex-shrink:0;text-transform:uppercase;letter-spacing:.5px; }
+    .ef-value { flex:1;font-size:14px;color:var(--grey-dark); }
+    .ef-edit  { font-size:16px;cursor:pointer;color:var(--grey-soft);transition:color .2s;flex-shrink:0; }
+    .ef-edit:hover { color:var(--violet); }
+
+    /* Vehicle card */
+    .vehicle-card {
+      background:rgba(124,58,237,.05);border:1.5px solid rgba(124,58,237,.2);
+      border-radius:var(--radius-lg);padding:16px;
+      display:flex;align-items:center;gap:14px;
+    }
+    .vehicle-icon { font-size:32px; }
+    .vehicle-info { flex:1; }
+    .vehicle-name { font-weight:700;font-size:14px;color:var(--grey-dark); }
+    .vehicle-detail{ font-size:12px;color:var(--grey-soft);margin-top:2px; }
+
+    /* Trajets récents mini */
+    .mini-trip {
+      display:flex;align-items:center;gap:12px;
+      padding:11px 0;border-bottom:1px solid var(--grey-border);
+    }
+    .mini-trip:last-child { border-bottom:none; }
+    .mt-dot { width:10px;height:10px;border-radius:50%;flex-shrink:0; }
+    .mt-dot.offer  { background:var(--violet); }
+    .mt-dot.demand { background:var(--rose); }
+    .mt-info { flex:1;font-size:13px;color:var(--grey-dark); }
+    .mt-date { font-size:11px;color:var(--grey-soft); }
+    .mt-time { font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--violet); }
+  </style>
+  <script src="../js/nav.js"></script>
+</head>
+<body>
+<script>injectNav('profil');</script>
+<input type="file" id="avatarInput" accept="image/*" style="display:none">
+
+<div class="sw-main">
+  <div class="sw-topbar">
+    <div>
+      <div class="sw-topbar-title">Mon Profil</div>
+      <div class="sw-topbar-subtitle">Gérez vos informations personnelles</div>
+    </div>
+    <a href="Parametres.html" class="sw-btn sw-btn-outline sw-btn-sm">⚙️ Paramètres</a>
+  </div>
+
+  <div class="sw-content">
+
+    <!-- Hero -->
+    <div class="profile-hero">
+      <div class="ph-inner">
+        <div class="ph-avatar-wrap">
+          <div class="ph-avatar" id="phAvatar" onclick="document.getElementById('avatarInput').click()">
+            FD<img id="phAvatarImg" src="">
+          </div>
+          <div class="ph-edit-avatar" onclick="document.getElementById('avatarInput').click()">✏</div>
+        </div>
+        <div class="ph-info">
+          <div class="ph-name">Fatoumata Diallo</div>
+          <div><span class="ph-role">🎒 Passagère</span></div>
+          <div class="ph-meta">
+            <span>✉ fatoumata.diallo@etud.ifri-uac.bj</span>
+            <span>📞 +229 97 00 00 00</span>
+            <span>📍 Cotonou, Bénin</span>
+          </div>
+        </div>
+        <div class="ph-actions" style="margin-left:auto">
+          <button class="sw-btn sw-btn-primary" onclick="toggleEdit()">✏ Modifier</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="ph-stats sw-anim-fadeup">
+      <div class="ph-stat"><div class="ph-stat-val">12</div><div class="ph-stat-lbl">Trajets effectués</div></div>
+      <div class="ph-stat"><div class="ph-stat-val">5</div><div class="ph-stat-lbl">Conducteurs rencontrés</div></div>
+      <div class="ph-stat"><div class="ph-stat-val">48 km</div><div class="ph-stat-lbl">Distance partagée</div></div>
+    </div>
+
+    <div class="profile-grid">
+
+      <!-- Infos personnelles -->
+      <div class="sw-card sw-anim-fadeup sw-anim-delay1">
+        <div class="sw-card-header">
+          <div class="sw-card-icon">👤</div>
+          <div><div class="sw-card-title">Informations personnelles</div></div>
+        </div>
+        <div class="edit-field"><span class="ef-label">Nom</span><span class="ef-value">Diallo</span><span class="ef-edit">✏</span></div>
+        <div class="edit-field"><span class="ef-label">Prénom</span><span class="ef-value">Fatoumata</span><span class="ef-edit">✏</span></div>
+        <div class="edit-field"><span class="ef-label">Genre</span><span class="ef-value">Femme</span><span class="ef-edit">✏</span></div>
+        <div class="edit-field"><span class="ef-label">Email</span><span class="ef-value">fatoumata.diallo@etud.ifri-uac.bj</span><span class="ef-edit">✏</span></div>
+        <div class="edit-field"><span class="ef-label">Téléphone</span><span class="ef-value">+229 97 00 00 00</span><span class="ef-edit">✏</span></div>
+        <div class="edit-field"><span class="ef-label">Rôle</span>
+          <span class="ef-value"><span class="sw-badge sw-badge-indigo">🎒 Passagère</span></span>
+          <span class="ef-edit">✏</span>
+        </div>
+      </div>
+
+      <!-- Infos de trajet -->
+      <div class="sw-card sw-anim-fadeup sw-anim-delay2">
+        <div class="sw-card-header">
+          <div class="sw-card-icon">📍</div>
+          <div><div class="sw-card-title">Préférences de trajet</div></div>
+        </div>
+        <div class="edit-field"><span class="ef-label">Départ habituel</span><span class="ef-value">Cotonou Centre, Marché Saint-Michel</span><span class="ef-edit">✏</span></div>
+        <div class="edit-field"><span class="ef-label">Destination</span><span class="ef-value">Campus IFRI, Abomey-Calavi</span><span class="ef-edit">✏</span></div>
+        <div class="edit-field"><span class="ef-label">Heure départ</span><span class="ef-value">07:30</span><span class="ef-edit">✏</span></div>
+        <div class="edit-field"><span class="ef-label">Heure retour</span><span class="ef-value">17:00</span><span class="ef-edit">✏</span></div>
+        <div class="edit-field"><span class="ef-label">Jours habituels</span>
+          <span class="ef-value" style="display:flex;gap:4px;flex-wrap:wrap">
+            <span class="sw-badge sw-badge-violet">Lun</span>
+            <span class="sw-badge sw-badge-violet">Mar</span>
+            <span class="sw-badge sw-badge-violet">Mer</span>
+            <span class="sw-badge sw-badge-violet">Jeu</span>
+            <span class="sw-badge sw-badge-violet">Ven</span>
+          </span>
+          <span class="ef-edit">✏</span>
+        </div>
+      </div>
+
+      <!-- Véhicule (si conducteur) -->
+      <div class="sw-card sw-anim-fadeup sw-anim-delay3">
+        <div class="sw-card-header">
+          <div class="sw-card-icon">🚗</div>
+          <div><div class="sw-card-title">Véhicule</div><div class="sw-card-sub">Non renseigné (rôle passager actuel)</div></div>
+        </div>
+        <div style="padding:8px 0">
+          <p style="font-size:13px;color:var(--grey-soft);margin-bottom:16px">Passez en mode conducteur pour renseigner votre véhicule et proposer des trajets.</p>
+          <button class="sw-btn sw-btn-ghost">🚗 Devenir conducteur</button>
+        </div>
+      </div>
+
+      <!-- Trajets récents -->
+      <div class="sw-card">
+        <div class="sw-card-header">
+          <div class="sw-card-icon">🗂</div>
+          <div><div class="sw-card-title">Mes derniers trajets</div></div>
+        </div>
+        <div class="mini-trip">
+          <div class="mt-dot offer"></div>
+          <div class="mt-info">Cotonou → Campus IFRI<div class="mt-date">Aujourd'hui</div></div>
+          <div class="mt-time">07:30</div>
+        </div>
+        <div class="mini-trip">
+          <div class="mt-dot demand"></div>
+          <div class="mt-info">Akpakpa → Campus IFRI<div class="mt-date">Lun 14 jan</div></div>
+          <div class="mt-time">08:00</div>
+        </div>
+        <div class="mini-trip">
+          <div class="mt-dot offer"></div>
+          <div class="mt-info">Fidjrossè → Campus IFRI<div class="mt-date">Jeu 11 jan</div></div>
+          <div class="mt-time">07:45</div>
+        </div>
+        <div style="margin-top:14px">
+          <a href="Recherches.html" class="sw-btn sw-btn-ghost sw-btn-sm">Voir tout l'historique</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('avatarInput').addEventListener('change', function(e) {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      document.getElementById('phAvatar').querySelector('span').style.display='none';
+      const img = document.getElementById('phAvatarImg');
+      img.src = ev.target.result; img.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  });
+  function toggleEdit() { alert('Mode édition — à connecter au backend Django'); }
+</script>
+</body>
+</html>

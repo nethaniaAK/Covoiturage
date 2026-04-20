@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHAREWAY — Paramètres</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/global.css">
+  <style>
+    body { background:var(--off-white); }
+
+    .settings-layout { display:grid;grid-template-columns:240px 1fr;gap:24px; }
+    @media(max-width:768px){ .settings-layout{grid-template-columns:1fr;} }
+
+    /* Side nav */
+    .settings-nav {
+      background:#fff;border:1px solid var(--grey-border);
+      border-radius:var(--radius-lg);padding:12px;height:fit-content;
+      position:sticky;top:88px;
+    }
+    .settings-nav-item {
+      display:flex;align-items:center;gap:10px;
+      padding:11px 12px;border-radius:var(--radius-md);
+      cursor:pointer;font-size:14px;font-weight:500;color:var(--grey-mid);
+      transition:all .2s;text-decoration:none;
+    }
+    .settings-nav-item:hover { background:#f9f5ff;color:var(--violet); }
+    .settings-nav-item.active { background:rgba(124,58,237,.1);color:var(--violet);font-weight:700; }
+    .settings-nav-item .si { font-size:18px;flex-shrink:0; }
+
+    /* Section title */
+    .sec-title { font-family:var(--font-display);font-size:17px;font-weight:700;color:var(--grey-dark);margin-bottom:4px; }
+    .sec-desc  { font-size:13px;color:var(--grey-soft);margin-bottom:20px; }
+
+    /* Setting row */
+    .setting-row {
+      display:flex;align-items:center;justify-content:space-between;
+      padding:16px 0;border-bottom:1px solid var(--grey-border);
+      gap:16px;
+    }
+    .setting-row:last-child { border-bottom:none; }
+    .sr-left { flex:1; }
+    .sr-label { font-size:14px;font-weight:600;color:var(--grey-dark);margin-bottom:3px; }
+    .sr-desc  { font-size:12px;color:var(--grey-soft);line-height:1.5; }
+    .sr-right { flex-shrink:0; }
+
+    /* Select */
+    .sw-select { padding:8px 14px;font-size:13px;width:160px; }
+
+    /* Danger zone */
+    .danger-zone {
+      background:rgba(239,68,68,.04);
+      border:1.5px solid rgba(239,68,68,.2);
+      border-radius:var(--radius-lg);padding:20px 24px;
+    }
+    .dz-title { font-family:var(--font-display);font-size:15px;font-weight:700;color:#dc2626;margin-bottom:4px; }
+    .dz-desc  { font-size:13px;color:var(--grey-soft);margin-bottom:16px; }
+    .sw-btn-danger {
+      background:rgba(239,68,68,.1);color:#dc2626;border:1px solid rgba(239,68,68,.3);
+      border-radius:var(--radius-full);padding:9px 20px;
+      font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;
+      transition:all .2s;
+    }
+    .sw-btn-danger:hover { background:#ef4444;color:#fff; }
+
+    /* Notification prefs */
+    .notif-pref { display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--grey-border); }
+    .notif-pref:last-child { border-bottom:none; }
+    .np-label { font-size:13px;font-weight:600;color:var(--grey-dark); }
+    .np-col   { font-size:11px;font-weight:700;color:var(--grey-soft);text-align:center; }
+    .notif-header { display:grid;grid-template-columns:1fr auto auto;gap:16px;padding:0 0 8px;border-bottom:2px solid var(--grey-border);margin-bottom:4px; }
+
+    /* Avatar section in params */
+    .pw-field { position:relative; }
+    .pw-toggle {
+      position:absolute;right:14px;top:50%;transform:translateY(-50%);
+      background:none;border:none;cursor:pointer;font-size:18px;color:var(--grey-soft);
+    }
+
+    /* Save button bar */
+    .save-bar {
+      position:sticky;bottom:0;background:#fff;
+      border-top:1px solid var(--grey-border);
+      padding:14px 24px;display:flex;gap:10px;justify-content:flex-end;
+      margin:0 -24px -24px;border-radius:0 0 var(--radius-lg) var(--radius-lg);
+    }
+  </style>
+  <script src="../js/nav.js"></script>
+</head>
+<body>
+<script>injectNav('parametres');</script>
+
+<div class="sw-main">
+  <div class="sw-topbar">
+    <div>
+      <div class="sw-topbar-title">Paramètres</div>
+      <div class="sw-topbar-subtitle">Personnalisez votre expérience SHAREWAY</div>
+    </div>
+  </div>
+
+  <div class="sw-content">
+    <div class="settings-layout">
+
+      <!-- Sidebar navigation -->
+      <div class="settings-nav sw-anim-fadeup">
+        <a href="#compte"         class="settings-nav-item active" onclick="scrollTo(this,'compte')">        <span class="si">👤</span> Compte</a>
+        <a href="#securite"       class="settings-nav-item"        onclick="scrollTo(this,'securite')">      <span class="si">🔒</span> Sécurité</a>
+        <a href="#notifications"  class="settings-nav-item"        onclick="scrollTo(this,'notifications')"> <span class="si">🔔</span> Notifications</a>
+        <a href="#confidentialite" class="settings-nav-item"       onclick="scrollTo(this,'confidentialite')"><span class="si">🛡</span>  Confidentialité</a>
+        <a href="#apparence"      class="settings-nav-item"        onclick="scrollTo(this,'apparence')">     <span class="si">🎨</span> Apparence</a>
+        <a href="#danger"         class="settings-nav-item"        onclick="scrollTo(this,'danger')">        <span class="si">⚠️</span> Zone danger</a>
+      </div>
+
+      <!-- Content -->
+      <div>
+
+        <!-- COMPTE -->
+        <div class="sw-card sw-anim-fadeup" id="compte" style="margin-bottom:20px">
+          <div class="sw-card-header">
+            <div class="sw-card-icon">👤</div>
+            <div><div class="sec-title">Compte</div><div class="sw-card-sub">Vos informations de base</div></div>
+          </div>
+
+          <div class="setting-row">
+            <div class="sr-left"><div class="sr-label">Nom complet</div><div class="sr-desc">Affiché sur votre profil et dans les résultats de matching</div></div>
+            <div class="sr-right">
+              <input type="text" class="sw-input" value="Fatoumata Diallo" style="width:220px">
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="sr-left"><div class="sr-label">Adresse email</div><div class="sr-desc">Utilisée pour la connexion et les notifications</div></div>
+            <div class="sr-right">
+              <input type="email" class="sw-input" value="fatoumata.diallo@etud.ifri-uac.bj" style="width:260px">
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="sr-left"><div class="sr-label">Numéro de téléphone</div><div class="sr-desc">Pour être contacté en cas d'urgence</div></div>
+            <div class="sr-right">
+              <input type="tel" class="sw-input" value="+229 97 00 00 00" style="width:180px">
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="sr-left"><div class="sr-label">Rôle principal</div><div class="sr-desc">Votre rôle habituel dans les covoiturages</div></div>
+            <div class="sr-right">
+              <select class="sw-input sw-select">
+                <option>🎒 Passager</option>
+                <option>🚗 Conducteur</option>
+                <option>↔ Les deux</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="save-bar">
+            <button class="sw-btn sw-btn-outline sw-btn-sm">Annuler</button>
+            <button class="sw-btn sw-btn-primary sw-btn-sm" onclick="saveSection('Compte')">Enregistrer</button>
+          </div>
+        </div>
+
+        <!-- SÉCURITÉ -->
+        <div class="sw-card sw-anim-fadeup sw-anim-delay1" id="securite" style="margin-bottom:20px">
+          <div class="sw-card-header">
+            <div class="sw-card-icon">🔒</div>
+            <div><div class="sec-title">Sécurité</div><div class="sw-card-sub">Gérez votre mot de passe et la sécurité du compte</div></div>
+          </div>
+
+          <div class="setting-row">
+            <div class="sr-left"><div class="sr-label">Mot de passe actuel</div></div>
+            <div class="sr-right pw-field">
+              <input type="password" class="sw-input" placeholder="••••••••" style="width:220px" id="pw1">
+              <button class="pw-toggle" onclick="togglePw('pw1')">👁</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="sr-left"><div class="sr-label">Nouveau mot de passe</div><div class="sr-desc">Min. 8 caractères, avec majuscule et chiffre</div></div>
+            <div class="sr-right pw-field">
+              <input type="password" class="sw-input" placeholder="Nouveau mot de passe" style="width:220px" id="pw2">
+              <button class="pw-toggle" onclick="togglePw('pw2')">👁</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="sr-left"><div class="sr-label">Confirmer le mot de passe</div></div>
+            <div class="sr-right pw-field">
+              <input type="password" class="sw-input" placeholder="Répéter le mot de passe" style="width:220px" id="pw3">
+              <button class="pw-toggle" onclick="togglePw('pw3')">👁</button>
+            </div>
+          </div>
+
+          <div class="save-bar">
+            <button class="sw-btn sw-btn-primary sw-btn-sm" onclick="saveSection('Sécurité')">Changer le mot de passe</button>
+          </div>
+        </div>
+
+        <!-- NOTIFICATIONS -->
+        <div class="sw-card sw-anim-fadeup sw-anim-delay2" id="notifications" style="margin-bottom:20px">
+          <div class="sw-card-header">
+            <div class="sw-card-icon">🔔</div>
+            <div><div class="sec-title">Notifications</div><div class="sw-card-sub">Choisissez comment et quand être notifié</div></div>
+          </div>
+
+          <div class="notif-header">
+            <span class="np-col" style="text-align:left;font-size:13px;font-weight:700;color:var(--grey-dark)">Type de notification</span>
+            <span class="np-col">Email</span>
+            <span class="np-col">App</span>
+          </div>
+
+          <div class="notif-pref">
+            <span class="np-label">Nouveau match trouvé</span>
+            <label class="sw-toggle"><input type="checkbox" checked><span class="sw-toggle-slider"></span></label>
+            <label class="sw-toggle"><input type="checkbox" checked><span class="sw-toggle-slider"></span></label>
+          </div>
+          <div class="notif-pref">
+            <span class="np-label">Nouveau message reçu</span>
+            <label class="sw-toggle"><input type="checkbox" checked><span class="sw-toggle-slider"></span></label>
+            <label class="sw-toggle"><input type="checkbox" checked><span class="sw-toggle-slider"></span></label>
+          </div>
+          <div class="notif-pref">
+            <span class="np-label">Trajet confirmé</span>
+            <label class="sw-toggle"><input type="checkbox" checked><span class="sw-toggle-slider"></span></label>
+            <label class="sw-toggle"><input type="checkbox" checked><span class="sw-toggle-slider"></span></label>
+          </div>
+          <div class="notif-pref">
+            <span class="np-label">Annulation de trajet</span>
+            <label class="sw-toggle"><input type="checkbox" checked><span class="sw-toggle-slider"></span></label>
+            <label class="sw-toggle"><input type="checkbox"><span class="sw-toggle-slider"></span></label>
+          </div>
+          <div class="notif-pref">
+            <span class="np-label">Rappels de trajet (1h avant)</span>
+            <label class="sw-toggle"><input type="checkbox"><span class="sw-toggle-slider"></span></label>
+            <label class="sw-toggle"><input type="checkbox" checked><span class="sw-toggle-slider"></span></label>
+          </div>
+          <div class="notif-pref">
+            <span class="np-label">Actualités SHAREWAY</span>
+            <label class="sw-toggle"><input type="checkbox"><span class="sw-toggle-slider"></span></label>
+            <label class="sw-toggle"><input type="checkbox"><span class="sw-toggle-slider"></span></label>
+          </div>
+
+          <div class="save-bar">
+            <button class="sw-btn sw-btn-primary sw-btn-sm" onclick="saveSection('Notifications')">Enregistrer</button>
+          </div>
+        </div>
+
+        <!-- CONFIDENTIALITÉ -->
+        <div class="sw-card sw-anim-fadeup sw-anim-delay3" id="confidentialite" style="margin-bottom:20px">
+          <div class="sw-card-header">
+            <div class="sw-card-icon">🛡</div>
+            <div><div class="sec-title">Confidentialité</div><div class="sw-card-sub">Contrôlez la visibilité de vos données</div></div>
+          </div>
+
+          <div class="setting-row">
+            <div class="sr-left"><div class="sr-label">Afficher mon profil dans les recherches</div><div class="sr-desc">Les autres étudiants peuvent vous trouver dans les résultats de matching</div></div>
+            <div class="sr-right"><label class="sw-toggle"><input type="checkbox" checked><span class="sw-toggle-slider"></span></label></div>
+          </div>
+          <div class="setting-row">
+            <div class="sr-left"><div class="sr-label">Partager ma localisation précise</div><div class="sr-desc">Nécessaire pour le matching géographique. La localisation reste confidentielle hors matching.</div></div>
+            <div class="sr-right"><label class="sw-toggle"><input type="checkbox" checked><span class="sw-toggle-slider"></span></label></div>
+          </div>
+          <div class="setting-row">
+            <div class="sr-left"><div class="sr-label">Afficher mon numéro de téléphone</div><div class="sr-desc">Visible uniquement par les partenaires de trajet confirmés</div></div>
+            <div class="sr-right"><label class="sw-toggle"><input type="checkbox"><span class="sw-toggle-slider"></span></label></div>
+          </div>
+          <div class="setting-row">
+            <div class="sr-left"><div class="sr-label">Historique des trajets visible</div><div class="sr-desc">Vos trajets passés apparaissent sur votre profil public</div></div>
+            <div class="sr-right"><label class="sw-toggle"><input type="checkbox" checked><span class="sw-toggle-slider"></span></label></div>
+          </div>
+
+          <div class="save-bar">
+            <button class="sw-btn sw-btn-primary sw-btn-sm" onclick="saveSection('Confidentialité')">Enregistrer</button>
+          </div>
+        </div>
+
+        <!-- APPARENCE -->
+        <div class="sw-card" id="apparence" style="margin-bottom:20px">
+          <div class="sw-card-header">
+            <div class="sw-card-icon">🎨</div>
+            <div><div class="sec-title">Apparence</div><div class="sw-card-sub">Personnalisez l'interface</div></div>
+          </div>
+
+          <div class="setting-row">
+            <div class="sr-left"><div class="sr-label">Thème</div><div class="sr-desc">Choisissez votre mode d'affichage préféré</div></div>
+            <div class="sr-right">
+              <select class="sw-input sw-select">
+                <option>☀️ Clair</option>
+                <option>🌙 Sombre</option>
+                <option>🖥 Système</option>
+              </select>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="sr-left"><div class="sr-label">Langue</div></div>
+            <div class="sr-right">
+              <select class="sw-input sw-select">
+                <option>🇫🇷 Français</option>
+                <option>🇬🇧 English</option>
+              </select>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="sr-left"><div class="sr-label">Animations</div><div class="sr-desc">Désactivez pour améliorer les performances</div></div>
+            <div class="sr-right"><label class="sw-toggle"><input type="checkbox" checked><span class="sw-toggle-slider"></span></label></div>
+          </div>
+
+          <div class="save-bar">
+            <button class="sw-btn sw-btn-primary sw-btn-sm" onclick="saveSection('Apparence')">Enregistrer</button>
+          </div>
+        </div>
+
+        <!-- ZONE DANGER -->
+        <div id="danger" style="margin-bottom:20px">
+          <div class="danger-zone">
+            <div class="dz-title">⚠️ Zone de danger</div>
+            <p class="dz-desc">Ces actions sont irréversibles. Procédez avec la plus grande précaution.</p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <button class="sw-btn-danger" onclick="if(confirm('Désactiver votre compte ?')){}">Désactiver mon compte</button>
+              <button class="sw-btn-danger" onclick="if(confirm('Supprimer définitivement votre compte ? Cette action est irréversible.')){}">Supprimer mon compte</button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end content -->
+    </div><!-- end layout -->
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="sw-toast" id="toast" style="background:var(--violet)">✅ Paramètres enregistrés !</div>
+
+<script>
+  function togglePw(id) {
+    const el = document.getElementById(id);
+    el.type = el.type === 'password' ? 'text' : 'password';
+  }
+  function saveSection(name) {
+    const t = document.getElementById('toast');
+    t.textContent = '✅ ' + name + ' enregistré !';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+    // TODO: API PATCH
+  }
+  function scrollTo(el, id) {
+    document.querySelectorAll('.settings-nav-item').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById(id).scrollIntoView({behavior:'smooth', block:'start'});
+  }
+</script>
+</body>
+</html>

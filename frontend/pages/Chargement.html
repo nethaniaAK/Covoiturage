@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHAREWAY — Chargement</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --violet:#7c3aed; --indigo:#4f46e5; --rose:#ec4899;
+      --font-display:'Space Grotesk',sans-serif;
+      --font-body:'Plus Jakarta Sans',sans-serif;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body {
+      font-family:var(--font-body);
+      min-height:100vh;
+      background:linear-gradient(135deg,#0f0a1e 0%,#1a0e35 50%,#0f172a 100%);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      overflow:hidden; position:relative;
+    }
+    /* Blobs */
+    .blob {
+      position:absolute; border-radius:50%; filter:blur(80px); pointer-events:none;
+    }
+    .blob1 { width:400px;height:400px;background:rgba(124,58,237,.3);top:-80px;left:-80px; animation:blobmove 8s ease-in-out infinite alternate; }
+    .blob2 { width:300px;height:300px;background:rgba(236,72,153,.2);bottom:0;right:-60px; animation:blobmove 10s ease-in-out infinite alternate-reverse; }
+    .blob3 { width:250px;height:250px;background:rgba(79,70,229,.25);bottom:80px;left:60px; animation:blobmove 12s ease-in-out infinite alternate; }
+    @keyframes blobmove { 0%{transform:scale(1) translate(0,0)} 100%{transform:scale(1.15) translate(30px,20px)} }
+
+    .splash-wrap { position:relative;z-index:2;text-align:center; }
+
+    /* Orb animé */
+    .orb-container { position:relative;width:130px;height:130px;margin:0 auto 36px; }
+    .orb {
+      width:130px;height:130px;border-radius:50%;
+      background:linear-gradient(135deg,var(--violet),var(--indigo));
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 0 60px rgba(124,58,237,.5),0 0 120px rgba(124,58,237,.2);
+      animation:orbpulse 2.5s ease-in-out infinite;
+    }
+    .orb-inner {
+      width:80px;height:80px;border-radius:50%;
+      background:linear-gradient(135deg,var(--rose),var(--violet));
+      animation:orbpulse 2.5s ease-in-out infinite reverse;
+    }
+    .orb-ring {
+      position:absolute;inset:-12px;border-radius:50%;
+      border:2px solid rgba(124,58,237,.35);
+      animation:orbring 3s linear infinite;
+    }
+    .orb-ring2 {
+      position:absolute;inset:-24px;border-radius:50%;
+      border:1px solid rgba(236,72,153,.2);
+      animation:orbring 5s linear infinite reverse;
+    }
+    @keyframes orbpulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+    @keyframes orbring  { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+    /* Texte */
+    .brand {
+      font-family:var(--font-display);
+      font-size:42px;font-weight:700;color:#fff;
+      letter-spacing:-1px; margin-bottom:8px;
+    }
+    .brand span {
+      background:linear-gradient(90deg,var(--violet-light,#a78bfa),var(--rose));
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+    }
+    .tagline { color:rgba(255,255,255,.5);font-size:15px;margin-bottom:48px;letter-spacing:.5px; }
+
+    /* Progress */
+    .progress-wrap { width:220px;margin:0 auto; }
+    .progress-track {
+      height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;margin-bottom:16px;
+    }
+    .progress-fill {
+      height:100%;width:0%;
+      background:linear-gradient(90deg,var(--violet),var(--rose));
+      border-radius:2px;
+      animation:fill 3s ease-in-out forwards;
+    }
+    @keyframes fill { 0%{width:0%} 100%{width:100%} }
+    .progress-text { font-size:12px;color:rgba(255,255,255,.4);letter-spacing:2px;text-transform:uppercase; }
+  </style>
+</head>
+<body>
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+
+  <div class="splash-wrap">
+    <div class="orb-container">
+      <div class="orb-ring"></div>
+      <div class="orb-ring2"></div>
+      <div class="orb">
+        <div class="orb-inner"></div>
+      </div>
+    </div>
+
+    <div class="brand">SHARE<span>WAY</span></div>
+    <p class="tagline">Covoiturage étudiant IFRI · UAC</p>
+
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <div class="progress-text">Chargement en cours…</div>
+    </div>
+  </div>
+
+  <script>
+    setTimeout(() => { window.location.href = '1erePage.html'; }, 3200);
+  </script>
+</body>
+</html>

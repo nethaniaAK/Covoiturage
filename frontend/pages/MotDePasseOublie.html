@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHAREWAY — Mot de passe oublié</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/global.css">
+  <style>
+    body {
+      min-height:100vh;
+      background:linear-gradient(135deg,#0f0a1e 0%,#1a0e35 60%,#0f172a 100%);
+      display:flex;align-items:center;justify-content:center;padding:20px;
+      position:relative;overflow:hidden;
+    }
+    .blob{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;}
+    .blob1{width:300px;height:300px;background:rgba(79,70,229,.25);top:-40px;left:-40px;}
+    .blob2{width:250px;height:250px;background:rgba(236,72,153,.18);bottom:0;right:0;}
+
+    .wrap { position:relative;z-index:2;width:100%;max-width:420px; }
+    .back-link { display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.5);text-decoration:none;font-size:13px;margin-bottom:28px;transition:color .2s; }
+    .back-link:hover { color:#a78bfa; }
+
+    .card {
+      background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+      border-radius:var(--radius-xl);padding:36px;backdrop-filter:blur(20px);
+    }
+    .step-icon { width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--rose));display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 20px;box-shadow:0 8px 24px rgba(124,58,237,.4); }
+    .card-title { font-family:var(--font-display);font-size:22px;font-weight:700;color:#fff;text-align:center;margin-bottom:6px; }
+    .card-sub   { font-size:14px;color:rgba(255,255,255,.45);text-align:center;margin-bottom:28px;line-height:1.6; }
+
+    .sw-label { color:rgba(255,255,255,.7); }
+    .sw-input { background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);color:#fff; }
+    .sw-input::placeholder { color:rgba(255,255,255,.3); }
+    .sw-input:focus { border-color:#a78bfa;box-shadow:0 0 0 3px rgba(124,58,237,.2);background:rgba(255,255,255,.1); }
+
+    .sw-btn-primary { width:100%;justify-content:center;padding:14px; }
+
+    /* Success state */
+    .success-state { display:none;text-align:center; }
+    .success-state .big-check { font-size:60px;margin-bottom:16px; }
+    .success-state h3 { font-family:var(--font-display);font-size:20px;font-weight:700;color:#fff;margin-bottom:8px; }
+    .success-state p  { font-size:14px;color:rgba(255,255,255,.55);line-height:1.6;margin-bottom:24px; }
+  </style>
+</head>
+<body>
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+
+  <div class="wrap sw-anim-fadeup">
+    <a href="Connexion.html" class="back-link">← Retour à la connexion</a>
+
+    <div class="card">
+      <!-- Form state -->
+      <div id="formState">
+        <div class="step-icon">🔑</div>
+        <h2 class="card-title">Mot de passe oublié ?</h2>
+        <p class="card-sub">Entrez votre adresse email et nous vous enverrons un lien pour réinitialiser votre mot de passe.</p>
+
+        <form onsubmit="sendReset(event)">
+          <div class="sw-form-group">
+            <label class="sw-label">Adresse email</label>
+            <input type="email" class="sw-input" id="resetEmail" placeholder="votre@email.com" required>
+          </div>
+          <button type="submit" class="sw-btn sw-btn-primary">Envoyer le lien de réinitialisation</button>
+        </form>
+      </div>
+
+      <!-- Success state -->
+      <div class="success-state" id="successState">
+        <div class="big-check">📧</div>
+        <h3>Email envoyé !</h3>
+        <p>Un lien de réinitialisation a été envoyé à <strong id="sentTo" style="color:#a78bfa"></strong>. Vérifiez votre boîte de réception.</p>
+        <a href="Connexion.html" class="sw-btn sw-btn-primary" style="display:flex">← Retour à la connexion</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function sendReset(e) {
+      e.preventDefault();
+      const email = document.getElementById('resetEmail').value;
+      // TODO: API POST /api/auth/password-reset/
+      document.getElementById('sentTo').textContent = email;
+      document.getElementById('formState').style.display = 'none';
+      document.getElementById('successState').style.display = 'block';
+    }
+  </script>
+</body>
+</html>

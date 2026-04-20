@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHAREWAY — Publier un trajet</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/global.css">
+  <style>
+    body { background:var(--off-white); }
+
+    /* Role toggle */
+    .role-toggle {
+      display:grid;grid-template-columns:1fr 1fr;
+      background:#f3f4f6;border-radius:var(--radius-lg);padding:4px;
+      gap:4px;margin-bottom:24px;
+    }
+    .role-btn {
+      padding:12px;border-radius:var(--radius-md);
+      border:none;background:none;cursor:pointer;
+      font-family:var(--font-body);font-size:14px;font-weight:600;color:var(--grey-soft);
+      transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;
+    }
+    .role-btn.active {
+      background:#fff;color:var(--violet);
+      box-shadow:var(--shadow-sm);
+    }
+
+    /* Route visual */
+    .route-visual {
+      display:flex;flex-direction:column;gap:0;
+      background:#fff;border:1px solid var(--grey-border);border-radius:var(--radius-lg);
+      overflow:hidden;margin-bottom:20px;
+    }
+    .route-point {
+      display:flex;align-items:center;gap:12px;padding:16px 20px;position:relative;
+    }
+    .route-point + .route-point { border-top:1px dashed var(--grey-border); }
+    .route-dot {
+      width:14px;height:14px;border-radius:50%;flex-shrink:0;
+      position:relative;z-index:1;
+    }
+    .route-dot.from { background:var(--violet);box-shadow:0 0 0 4px rgba(124,58,237,.15); }
+    .route-dot.to   { background:var(--rose);  box-shadow:0 0 0 4px rgba(236,72,153,.15); }
+    .route-input {
+      flex:1;border:none;outline:none;font-family:var(--font-body);font-size:14px;
+      color:var(--grey-dark);background:transparent;
+    }
+    .route-input::placeholder { color:#9ca3af; }
+
+    /* Time date row */
+    .td-row { display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px; }
+
+    /* Seats selector */
+    .seats-selector {
+      display:flex;align-items:center;gap:16px;
+      background:#fff;border:1.5px solid var(--grey-border);
+      border-radius:var(--radius-lg);padding:14px 20px;margin-bottom:20px;
+    }
+    .seats-label { flex:1;font-size:14px;font-weight:600;color:var(--grey-mid); }
+    .seats-btns  { display:flex;align-items:center;gap:12px; }
+    .seat-btn {
+      width:34px;height:34px;border-radius:50%;border:1.5px solid var(--grey-border);
+      background:#fff;cursor:pointer;font-size:18px;
+      display:flex;align-items:center;justify-content:center;
+      transition:all .2s;color:var(--grey-mid);font-family:var(--font-body);
+    }
+    .seat-btn:hover { border-color:var(--violet);color:var(--violet); }
+    .seat-count { font-family:var(--font-display);font-size:22px;font-weight:800;color:var(--violet);min-width:28px;text-align:center; }
+
+    /* Recurrence */
+    .recurrence-grid { display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px; }
+    .day-chip {
+      width:40px;height:40px;border-radius:50%;
+      border:1.5px solid var(--grey-border);background:#fff;
+      display:flex;align-items:center;justify-content:center;
+      font-size:12px;font-weight:700;color:var(--grey-mid);cursor:pointer;
+      transition:all .2s;
+    }
+    .day-chip.selected { background:var(--violet);border-color:var(--violet);color:#fff; }
+
+    /* Preview card */
+    .preview-card {
+      background:linear-gradient(135deg,var(--violet),var(--indigo));
+      border-radius:var(--radius-xl);padding:24px;color:#fff;margin-bottom:24px;
+      position:relative;overflow:hidden;
+    }
+    .preview-card::before {
+      content:'';position:absolute;inset:0;
+      background:radial-gradient(ellipse at 80% 50%,rgba(236,72,153,.3),transparent 60%);
+    }
+    .pv-top { display:flex;align-items:center;gap:10px;margin-bottom:16px;position:relative; }
+    .pv-avatar { width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700; }
+    .pv-name { font-weight:700;font-size:15px; }
+    .pv-role { font-size:12px;opacity:.7; }
+    .pv-route { display:flex;gap:12px;align-items:center;margin-bottom:12px;position:relative; }
+    .pv-dots { display:flex;flex-direction:column;align-items:center;gap:4px; }
+    .pv-dot-f { width:10px;height:10px;border-radius:50%;background:#fff; }
+    .pv-line  { width:2px;height:20px;background:rgba(255,255,255,.3);border-radius:1px; }
+    .pv-dot-t { width:10px;height:10px;border-radius:50%;background:var(--rose-light,#f9a8d4); }
+    .pv-cities { display:flex;flex-direction:column;gap:10px; }
+    .pv-city   { font-size:14px;font-weight:600; }
+    .pv-city small { font-size:11px;opacity:.6;font-weight:400;display:block; }
+    .pv-meta { display:flex;gap:12px;flex-wrap:wrap;position:relative; }
+    .pv-chip { background:rgba(255,255,255,.15);border-radius:var(--radius-full);padding:5px 12px;font-size:12px;font-weight:600; }
+
+    .sw-btn-primary { width:100%;justify-content:center;padding:16px;font-size:16px; }
+
+    /* success toast */
+    .sw-toast {
+      position:fixed;bottom:24px;right:24px;z-index:999;
+      background:var(--grey-dark);color:#fff;border-radius:var(--radius-md);
+      padding:14px 20px;font-size:14px;font-weight:600;
+      box-shadow:var(--shadow-lg);
+      transform:translateY(80px);opacity:0;transition:all .4s var(--ease-spring);
+      display:flex;align-items:center;gap:10px;
+    }
+    .sw-toast.show { transform:translateY(0);opacity:1; }
+  </style>
+  <script src="../js/nav.js"></script>
+</head>
+<body>
+<script>injectNav('publier');</script>
+
+<div class="sw-main">
+  <div class="sw-topbar">
+    <div>
+      <div class="sw-topbar-title">Publier un trajet</div>
+      <div class="sw-topbar-subtitle">Proposez ou demandez un covoiturage</div>
+    </div>
+  </div>
+
+  <div class="sw-content" style="max-width:680px">
+
+    <!-- Role toggle -->
+    <div class="role-toggle sw-anim-fadeup">
+      <button class="role-btn active" id="btnOffre" onclick="setRole('offre')">🚗 Je propose un trajet</button>
+      <button class="role-btn"        id="btnDemande" onclick="setRole('demande')">🎒 Je cherche un trajet</button>
+    </div>
+
+    <!-- Preview -->
+    <div class="preview-card sw-anim-fadeup sw-anim-delay1">
+      <div class="pv-top">
+        <div class="pv-avatar">FD</div>
+        <div><div class="pv-name">Fatoumata Diallo</div><div class="pv-role" id="pv-role">Conductrice · 3 places disponibles</div></div>
+      </div>
+      <div class="pv-route">
+        <div class="pv-dots">
+          <div class="pv-dot-f"></div>
+          <div class="pv-line"></div>
+          <div class="pv-dot-t"></div>
+        </div>
+        <div class="pv-cities">
+          <div class="pv-city"><small>Départ</small><span id="pv-from">—</span></div>
+          <div class="pv-city"><small>Arrivée</small><span id="pv-to">—</span></div>
+        </div>
+      </div>
+      <div class="pv-meta">
+        <span class="pv-chip" id="pv-time">🕐 —</span>
+        <span class="pv-chip" id="pv-date">📅 —</span>
+        <span class="pv-chip" id="pv-seats">🪑 3 places</span>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="sw-card sw-anim-fadeup sw-anim-delay2">
+      <div class="sw-card-header">
+        <div class="sw-card-icon">📍</div>
+        <div><div class="sw-card-title">Itinéraire</div><div class="sw-card-sub">Indiquez votre point de départ et d'arrivée</div></div>
+      </div>
+
+      <div class="route-visual">
+        <div class="route-point">
+          <div class="route-dot from"></div>
+          <input class="route-input" id="depart" type="text" placeholder="Point de départ (ex: Cotonou Centre, Akpakpa…)"
+            oninput="updatePreview()">
+        </div>
+        <div class="route-point">
+          <div class="route-dot to"></div>
+          <input class="route-input" id="arrivee" type="text" placeholder="Point d'arrivée (ex: Campus IFRI)"
+            oninput="updatePreview()">
+        </div>
+      </div>
+
+      <div class="td-row">
+        <div class="sw-form-group" style="margin-bottom:0">
+          <label class="sw-label">Date de départ</label>
+          <input type="date" class="sw-input" id="dateD" onchange="updatePreview()">
+        </div>
+        <div class="sw-form-group" style="margin-bottom:0">
+          <label class="sw-label">Heure de départ</label>
+          <input type="time" class="sw-input" id="heureD" onchange="updatePreview()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Places (offre only) -->
+    <div class="sw-card" id="placesSection" style="margin-top:16px">
+      <div class="sw-card-header">
+        <div class="sw-card-icon">🪑</div>
+        <div><div class="sw-card-title">Places disponibles</div></div>
+      </div>
+      <div class="seats-selector">
+        <span class="seats-label">Nombre de places passagers</span>
+        <div class="seats-btns">
+          <button class="seat-btn" onclick="changeSeats(-1)">−</button>
+          <span class="seat-count" id="seatsDisplay">3</span>
+          <button class="seat-btn" onclick="changeSeats(+1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Récurrence -->
+    <div class="sw-card" style="margin-top:16px">
+      <div class="sw-card-header">
+        <div class="sw-card-icon">🔄</div>
+        <div><div class="sw-card-title">Récurrence</div><div class="sw-card-sub">Sélectionnez les jours habituels (optionnel)</div></div>
+      </div>
+      <div class="recurrence-grid">
+        <div class="day-chip" onclick="toggleDay(this)">L</div>
+        <div class="day-chip selected" onclick="toggleDay(this)">M</div>
+        <div class="day-chip selected" onclick="toggleDay(this)">M</div>
+        <div class="day-chip selected" onclick="toggleDay(this)">J</div>
+        <div class="day-chip selected" onclick="toggleDay(this)">V</div>
+        <div class="day-chip" onclick="toggleDay(this)">S</div>
+        <div class="day-chip" onclick="toggleDay(this)">D</div>
+      </div>
+    </div>
+
+    <!-- Commentaire -->
+    <div class="sw-card" style="margin-top:16px;margin-bottom:24px">
+      <div class="sw-card-header">
+        <div class="sw-card-icon">💬</div>
+        <div><div class="sw-card-title">Commentaire</div><div class="sw-card-sub">Optionnel — détails supplémentaires</div></div>
+      </div>
+      <textarea class="sw-textarea" placeholder="Ex: Je passe par le marché Dantokpa, je suis ponctuel…"></textarea>
+    </div>
+
+    <button class="sw-btn sw-btn-primary sw-btn-lg" onclick="publier()">✅ Publier mon trajet</button>
+
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="sw-toast" id="toast">🎉 Trajet publié avec succès !</div>
+
+<script>
+  let seats = 3, role = 'offre';
+
+  function setRole(r) {
+    role = r;
+    document.getElementById('btnOffre').classList.toggle('active', r==='offre');
+    document.getElementById('btnDemande').classList.toggle('active', r==='demande');
+    document.getElementById('placesSection').style.display = r==='offre' ? '' : 'none';
+    document.getElementById('pv-role').textContent = r==='offre' ? `Conductrice · ${seats} places disponibles` : 'Passagère · Cherche un trajet';
+    updatePreview();
+  }
+
+  function changeSeats(d) {
+    seats = Math.max(1, Math.min(8, seats + d));
+    document.getElementById('seatsDisplay').textContent = seats;
+    document.getElementById('pv-seats').textContent = '🪑 ' + seats + ' place' + (seats>1?'s':'');
+    document.getElementById('pv-role').textContent = `Conductrice · ${seats} place${seats>1?'s':''} disponible${seats>1?'s':''}`;
+  }
+
+  function updatePreview() {
+    const from = document.getElementById('depart').value || '—';
+    const to   = document.getElementById('arrivee').value || '—';
+    const h    = document.getElementById('heureD').value || '—';
+    const d    = document.getElementById('dateD').value;
+    document.getElementById('pv-from').textContent = from;
+    document.getElementById('pv-to').textContent   = to;
+    document.getElementById('pv-time').textContent = '🕐 ' + h;
+    document.getElementById('pv-date').textContent = d ? '📅 ' + new Date(d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}) : '📅 —';
+  }
+
+  function toggleDay(el) { el.classList.toggle('selected'); }
+
+  function publier() {
+    const d = document.getElementById('depart').value;
+    const a = document.getElementById('arrivee').value;
+    const h = document.getElementById('heureD').value;
+    if (!d||!a||!h) { alert('Veuillez remplir au moins le départ, l\'arrivée et l\'heure.'); return; }
+    // TODO: API POST /api/trajets/
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => { t.classList.remove('show'); window.location.href = 'Recherches.html'; }, 2500);
+  }
+</script>
+</body>
+</html>

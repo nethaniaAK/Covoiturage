@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHAREWAY — Compléter mon profil</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/global.css">
+  <style>
+    body {
+      min-height:100vh;
+      background:linear-gradient(135deg,#0f0a1e 0%,#1a0e35 60%,#0f172a 100%);
+      display:flex;align-items:center;justify-content:center;padding:24px;
+      position:relative;overflow-x:hidden;
+    }
+    .blob{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;}
+    .blob1{width:350px;height:350px;background:rgba(236,72,153,.2);top:-40px;right:-60px;}
+    .blob2{width:300px;height:300px;background:rgba(124,58,237,.25);bottom:0;left:-40px;}
+
+    .wrap { position:relative;z-index:2;width:100%;max-width:560px; }
+
+    /* Steps indicator */
+    .step-indicator {
+      display:flex;align-items:center;gap:0;margin-bottom:32px;
+    }
+    .si-item { display:flex;align-items:center;gap:8px; }
+    .si-num {
+      width:32px;height:32px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      font-size:13px;font-weight:700;flex-shrink:0;
+    }
+    .si-num.done { background:linear-gradient(135deg,var(--violet),var(--rose));color:#fff; }
+    .si-num.active { background:rgba(124,58,237,.25);color:#a78bfa;border:2px solid var(--violet); }
+    .si-num.todo  { background:rgba(255,255,255,.07);color:rgba(255,255,255,.3); }
+    .si-label { font-size:12px;font-weight:600;color:rgba(255,255,255,.5); }
+    .si-label.active-label { color:#a78bfa; }
+    .si-line { flex:1;height:2px;background:rgba(255,255,255,.1);margin:0 8px; }
+    .si-line.done-line { background:linear-gradient(90deg,var(--violet),var(--rose)); }
+
+    .card {
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.1);
+      border-radius:var(--radius-xl);
+      padding:36px;backdrop-filter:blur(20px);
+    }
+    .card-title { font-family:var(--font-display);font-size:22px;font-weight:700;color:#fff;margin-bottom:4px; }
+    .card-sub   { font-size:14px;color:rgba(255,255,255,.45);margin-bottom:28px; }
+
+    /* Photo */
+    .avatar-section { display:flex;flex-direction:column;align-items:center;margin-bottom:28px; }
+    .avatar-ring {
+      width:110px;height:110px;border-radius:50%;
+      background:linear-gradient(135deg,var(--violet),var(--rose));
+      padding:3px; margin-bottom:14px; cursor:pointer; position:relative;
+    }
+    .avatar-inner {
+      width:100%;height:100%;border-radius:50%;
+      background:rgba(255,255,255,.08);
+      display:flex;align-items:center;justify-content:center;
+      overflow:hidden; font-size:36px;
+    }
+    .avatar-inner img { width:100%;height:100%;object-fit:cover;display:none; }
+    .avatar-edit-btn {
+      position:absolute;bottom:4px;right:4px;
+      width:28px;height:28px;border-radius:50%;
+      background:var(--rose);border:2px solid #1a0e35;
+      display:flex;align-items:center;justify-content:center;
+      font-size:12px;color:#fff;cursor:pointer;
+    }
+    .avatar-hint { font-size:12px;color:rgba(255,255,255,.35); }
+    #avatarInput { display:none; }
+
+    /* Genre */
+    .sw-label { color:rgba(255,255,255,.7); }
+    .genre-opts { display:flex;gap:10px;flex-wrap:wrap; }
+    .genre-btn {
+      flex:1;min-width:80px;padding:11px 14px;
+      background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);
+      border-radius:var(--radius-md);
+      color:rgba(255,255,255,.6);font-size:13px;font-weight:600;
+      cursor:pointer;text-align:center;transition:all .2s;
+    }
+    .genre-btn.selected {
+      background:rgba(124,58,237,.2);border-color:var(--violet);
+      color:#a78bfa;box-shadow:0 0 0 2px rgba(124,58,237,.2);
+    }
+    .genre-btn:hover:not(.selected) { background:rgba(255,255,255,.12); }
+
+    /* Role */
+    .role-cards { display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px; }
+    .role-card {
+      border:1.5px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.05);border-radius:var(--radius-lg);
+      padding:20px;text-align:center;cursor:pointer;
+      transition:all .25s; position:relative;overflow:hidden;
+    }
+    .role-card::before {
+      content:'';position:absolute;top:0;left:0;right:0;height:3px;
+      opacity:0;transition:opacity .25s;
+    }
+    .role-card.passager::before { background:linear-gradient(90deg,var(--indigo),var(--violet-light,#a78bfa)); }
+    .role-card.conducteur::before { background:linear-gradient(90deg,var(--rose),var(--violet)); }
+    .role-card.selected { border-color:rgba(124,58,237,.4);background:rgba(124,58,237,.12); }
+    .role-card.selected::before { opacity:1; }
+    .role-card:hover:not(.selected) { background:rgba(255,255,255,.1); }
+    .role-icon { font-size:36px;margin-bottom:10px; }
+    .role-name { font-family:var(--font-display);font-size:16px;font-weight:700;color:#fff;margin-bottom:4px; }
+    .role-desc { font-size:12px;color:rgba(255,255,255,.45);line-height:1.5; }
+    .role-check {
+      position:absolute;top:10px;right:10px;
+      width:20px;height:20px;border-radius:50%;
+      background:var(--violet);display:none;
+      align-items:center;justify-content:center;font-size:11px;color:#fff;
+    }
+    .role-card.selected .role-check { display:flex; }
+
+    .sw-input { background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);color:#fff; }
+    .sw-input::placeholder { color:rgba(255,255,255,.3); }
+    .sw-input:focus { border-color:#a78bfa;box-shadow:0 0 0 3px rgba(124,58,237,.2);background:rgba(255,255,255,.1); }
+
+    .sw-btn-primary { width:100%;justify-content:center;padding:14px;font-size:15px;margin-top:8px; }
+
+    .step-nav { display:flex;gap:12px;margin-top:24px; }
+    .step-nav .sw-btn-primary { flex:1; }
+    .btn-back {
+      padding:14px 20px;border-radius:var(--radius-full);
+      background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+      color:rgba(255,255,255,.6);font-family:var(--font-body);font-size:15px;font-weight:600;
+      cursor:pointer;transition:all .2s;
+    }
+    .btn-back:hover { background:rgba(255,255,255,.12);color:#fff; }
+  </style>
+</head>
+<body>
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+
+  <div class="wrap sw-anim-fadeup">
+    <!-- Step indicator -->
+    <div class="step-indicator">
+      <div class="si-item">
+        <div class="si-num done">✓</div>
+        <span class="si-label">Compte</span>
+      </div>
+      <div class="si-line done-line"></div>
+      <div class="si-item">
+        <div class="si-num active">2</div>
+        <span class="si-label active-label">Profil</span>
+      </div>
+      <div class="si-line"></div>
+      <div class="si-item">
+        <div class="si-num todo">3</div>
+        <span class="si-label">Rôle</span>
+      </div>
+    </div>
+
+    <!-- Étape 1 : Photo + Genre -->
+    <div class="card" id="step1">
+      <h2 class="card-title">Complétez votre profil</h2>
+      <p class="card-sub">Personnalisez votre expérience SHAREWAY</p>
+
+      <!-- Avatar -->
+      <div class="avatar-section">
+        <div class="avatar-ring" onclick="document.getElementById('avatarInput').click()">
+          <div class="avatar-inner" id="avatarPreview">
+            <span id="avatarEmoji">👤</span>
+            <img id="avatarImg" src="">
+          </div>
+          <div class="avatar-edit-btn">✏</div>
+        </div>
+        <span class="avatar-hint">Appuyez pour choisir une photo</span>
+        <input type="file" id="avatarInput" accept="image/*">
+      </div>
+
+      <!-- Genre -->
+      <div class="sw-form-group">
+        <label class="sw-label">Genre</label>
+        <div class="genre-opts">
+          <div class="genre-btn" onclick="selectGenre(this,'homme')">🧔 Homme</div>
+          <div class="genre-btn" onclick="selectGenre(this,'femme')">👩 Femme</div>
+          <div class="genre-btn" onclick="selectGenre(this,'autre')">⚧ Autre</div>
+        </div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn-back" onclick="window.location.href='Inscription.html'">← Retour</button>
+        <button class="sw-btn sw-btn-primary" onclick="goStep2()">Continuer →</button>
+      </div>
+    </div>
+
+    <!-- Étape 2 : Rôle -->
+    <div class="card" id="step2" style="display:none">
+      <h2 class="card-title">Quel est votre rôle ?</h2>
+      <p class="card-sub">Vous pourrez modifier cela plus tard dans vos paramètres.</p>
+
+      <div class="role-cards">
+        <div class="role-card passager" onclick="selectRole(this,'passager')">
+          <div class="role-check">✓</div>
+          <div class="role-icon">🎒</div>
+          <div class="role-name">Passager</div>
+          <p class="role-desc">Je cherche un conducteur pour partager mes trajets vers l'IFRI.</p>
+        </div>
+        <div class="role-card conducteur" onclick="selectRole(this,'conducteur')">
+          <div class="role-check">✓</div>
+          <div class="role-icon">🚗</div>
+          <div class="role-name">Conducteur</div>
+          <p class="role-desc">Je propose des places dans mon véhicule pour les trajets vers l'IFRI.</p>
+        </div>
+      </div>
+
+      <!-- Infos véhicule (conditionnel) -->
+      <div id="vehiculeSection" style="display:none;margin-top:24px">
+        <hr style="border-color:rgba(255,255,255,.1);margin-bottom:20px">
+        <p class="card-sub" style="margin-bottom:16px">Informations sur votre véhicule</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="sw-form-group">
+            <label class="sw-label">Marque</label>
+            <input type="text" class="sw-input" placeholder="Toyota" id="vMarque">
+          </div>
+          <div class="sw-form-group">
+            <label class="sw-label">Modèle</label>
+            <input type="text" class="sw-input" placeholder="Corolla" id="vModele">
+          </div>
+        </div>
+        <div class="sw-form-group">
+          <label class="sw-label">Nombre de places disponibles</label>
+          <input type="number" class="sw-input" placeholder="3" min="1" max="8" id="vPlaces">
+        </div>
+      </div>
+
+      <div class="step-nav" style="margin-top:28px">
+        <button class="btn-back" onclick="goBack()">← Retour</button>
+        <button class="sw-btn sw-btn-primary" onclick="finalize()">Commencer ! 🎉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedGenre = null, selectedRole = null;
+
+    // Avatar
+    document.getElementById('avatarInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById('avatarEmoji').style.display = 'none';
+        const img = document.getElementById('avatarImg');
+        img.src = ev.target.result;
+        img.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function selectGenre(el, g) {
+      document.querySelectorAll('.genre-btn').forEach(b => b.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedGenre = g;
+    }
+    function selectRole(el, r) {
+      document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedRole = r;
+      document.getElementById('vehiculeSection').style.display = r === 'conducteur' ? 'block' : 'none';
+    }
+    function goStep2() {
+      if (!selectedGenre) { alert('Veuillez sélectionner votre genre.'); return; }
+      document.getElementById('step1').style.display = 'none';
+      document.getElementById('step2').style.display = 'block';
+    }
+    function goBack() {
+      document.getElementById('step2').style.display = 'none';
+      document.getElementById('step1').style.display = 'block';
+    }
+    function finalize() {
+      if (!selectedRole) { alert('Veuillez choisir un rôle.'); return; }
+      // TODO: API call
+      window.location.href = 'Accueil.html';
+    }
+  </script>
+</body>
+</html>

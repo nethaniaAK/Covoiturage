@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHAREWAY — Connexion</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/global.css">
+  <style>
+    body {
+      min-height:100vh;
+      background:linear-gradient(135deg,#0f0a1e 0%,#1a0e35 60%,#0f172a 100%);
+      display:flex;align-items:center;justify-content:center;padding:20px;
+      position:relative;overflow:hidden;
+    }
+    .blob { position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none; }
+    .blob1{width:350px;height:350px;background:rgba(124,58,237,.25);top:-60px;left:-60px;}
+    .blob2{width:280px;height:280px;background:rgba(236,72,153,.18);bottom:0;right:0;}
+
+    .auth-wrap {
+      position:relative;z-index:2;
+      width:100%;max-width:440px;
+    }
+    .auth-brand {
+      text-align:center;margin-bottom:32px;
+    }
+    .auth-brand .logo-badge {
+      width:56px;height:56px;border-radius:16px;
+      background:linear-gradient(135deg,var(--violet),var(--rose));
+      display:flex;align-items:center;justify-content:center;
+      font-size:24px;margin:0 auto 12px;
+      box-shadow:0 8px 24px rgba(124,58,237,.4);
+    }
+    .auth-brand h1 {
+      font-family:var(--font-display);font-size:28px;font-weight:700;
+      color:#fff;letter-spacing:-1px;
+    }
+    .auth-brand p { color:rgba(255,255,255,.5);font-size:14px;margin-top:4px; }
+
+    .auth-card {
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.1);
+      border-radius:var(--radius-xl);
+      padding:36px;
+      backdrop-filter:blur(20px);
+    }
+    .auth-title { font-family:var(--font-display);font-size:22px;font-weight:700;color:#fff;margin-bottom:6px; }
+    .auth-sub   { font-size:14px;color:rgba(255,255,255,.45);margin-bottom:28px; }
+
+    /* Override inputs for dark bg */
+    .sw-label { color:rgba(255,255,255,.7); }
+    .sw-input {
+      background:rgba(255,255,255,.07);
+      border-color:rgba(255,255,255,.12);
+      color:#fff;
+    }
+    .sw-input::placeholder { color:rgba(255,255,255,.3); }
+    .sw-input:focus {
+      border-color:var(--violet-light,#a78bfa);
+      box-shadow:0 0 0 3px rgba(124,58,237,.2);
+      background:rgba(255,255,255,.1);
+    }
+
+    .sw-input-icon .icon { color:rgba(255,255,255,.35); }
+
+    .forgot-link {
+      text-align:right;margin-top:-10px;margin-bottom:20px;
+    }
+    .forgot-link a { font-size:13px;color:#a78bfa;text-decoration:none; }
+    .forgot-link a:hover { text-decoration:underline; }
+
+    .auth-divider {
+      display:flex;align-items:center;gap:12px;margin:24px 0;
+    }
+    .auth-divider span { font-size:12px;color:rgba(255,255,255,.3);white-space:nowrap; }
+    .auth-divider::before,.auth-divider::after {
+      content:'';flex:1;height:1px;background:rgba(255,255,255,.1);
+    }
+
+    .auth-footer { text-align:center;margin-top:24px; }
+    .auth-footer p { font-size:14px;color:rgba(255,255,255,.45); }
+    .auth-footer a { color:#a78bfa;text-decoration:none;font-weight:600; }
+    .auth-footer a:hover { text-decoration:underline; }
+
+    .sw-btn-primary { width:100%;justify-content:center;padding:14px;font-size:15px; }
+
+    /* Error message */
+    .sw-error {
+      background:rgba(236,72,153,.12);border:1px solid rgba(236,72,153,.3);
+      border-radius:var(--radius-md);padding:11px 14px;
+      font-size:13px;color:#f9a8d4;margin-bottom:16px;display:none;
+    }
+  </style>
+</head>
+<body>
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+
+  <div class="auth-wrap sw-anim-fadeup">
+    <div class="auth-brand">
+      <div class="logo-badge">🚗</div>
+      <h1>SHAREWAY</h1>
+      <p>Covoiturage étudiant IFRI · UAC</p>
+    </div>
+
+    <div class="auth-card">
+      <h2 class="auth-title">Bon retour 👋</h2>
+      <p class="auth-sub">Connectez-vous à votre compte SHAREWAY</p>
+
+      <div class="sw-error" id="errMsg">Identifiant ou mot de passe incorrect.</div>
+
+      <form onsubmit="handleLogin(event)">
+        <div class="sw-form-group">
+          <label class="sw-label">Email ou téléphone</label>
+          <div class="sw-input-icon">
+            <span class="icon">✉</span>
+            <input type="email" class="sw-input" id="email" placeholder="votre@email.com" required>
+          </div>
+        </div>
+
+        <div class="sw-form-group">
+          <label class="sw-label">Mot de passe</label>
+          <div class="sw-input-icon">
+            <span class="icon">🔒</span>
+            <input type="password" class="sw-input" id="password" placeholder="••••••••" required>
+          </div>
+        </div>
+
+        <div class="forgot-link"><a href="MotDePasseOublie.html">Mot de passe oublié ?</a></div>
+
+        <button type="submit" class="sw-btn sw-btn-primary">Se connecter</button>
+      </form>
+
+      <div class="auth-footer">
+        <p>Pas encore de compte ? <a href="Inscription.html">Créer un compte</a></p>
+        <p style="margin-top:10px"><a href="1erePage.html" style="color:rgba(255,255,255,.35);font-size:13px">← Retour à l'accueil</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const pwd   = document.getElementById('password').value;
+      // TODO: appel API POST /api/auth/login/
+      // Simulation : redirection vers l'accueil app
+      window.location.href = 'Accueil.html';
+    }
+  </script>
+</body>
+</html>

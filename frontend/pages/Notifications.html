@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHAREWAY — Notifications</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/global.css">
+  <style>
+    body { background:var(--off-white); }
+
+    .notif-toolbar { display:flex;align-items:center;justify-content:space-between;margin-bottom:20px; }
+    .notif-tabs { display:flex;gap:4px;background:#f3f4f6;border-radius:var(--radius-md);padding:4px; }
+    .ntab {
+      padding:7px 16px;border-radius:var(--radius-sm);
+      border:none;background:none;cursor:pointer;
+      font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--grey-soft);
+      transition:all .2s;display:flex;align-items:center;gap:6px;
+    }
+    .ntab.active { background:#fff;color:var(--violet);box-shadow:var(--shadow-sm); }
+    .ntab .n-badge {
+      background:var(--rose);color:#fff;
+      width:18px;height:18px;border-radius:50%;
+      font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;
+    }
+    .mark-all { font-size:13px;color:var(--violet);cursor:pointer;font-weight:600;background:none;border:none;font-family:var(--font-body); }
+    .mark-all:hover { text-decoration:underline; }
+
+    /* Notification item */
+    .notif-group { margin-bottom:24px; }
+    .notif-group-label { font-size:11px;font-weight:700;color:var(--grey-soft);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;padding:0 4px; }
+
+    .notif-item {
+      background:#fff;border:1px solid var(--grey-border);border-radius:var(--radius-lg);
+      padding:16px 20px;margin-bottom:10px;
+      display:flex;align-items:flex-start;gap:14px;
+      transition:all .25s;cursor:pointer;position:relative;
+    }
+    .notif-item:hover { border-color:var(--violet-light,#a78bfa);box-shadow:var(--shadow-sm); }
+    .notif-item.unread {
+      background:rgba(124,58,237,.04);
+      border-color:rgba(124,58,237,.2);
+    }
+    .notif-item.unread::before {
+      content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);
+      width:3px;height:60%;background:var(--violet);border-radius:0 2px 2px 0;
+    }
+    .notif-icon-wrap {
+      width:44px;height:44px;border-radius:var(--radius-md);
+      display:flex;align-items:center;justify-content:center;
+      font-size:20px;flex-shrink:0;
+    }
+    .ni-match   { background:rgba(124,58,237,.12); }
+    .ni-msg     { background:rgba(79,70,229,.12);  }
+    .ni-system  { background:rgba(16,185,129,.12); }
+    .ni-trajet  { background:rgba(236,72,153,.12); }
+    .notif-body { flex:1; }
+    .notif-title { font-size:14px;font-weight:700;color:var(--grey-dark);margin-bottom:3px; }
+    .notif-item.unread .notif-title { color:var(--violet); }
+    .notif-text { font-size:13px;color:var(--grey-soft);line-height:1.5; }
+    .notif-time { font-size:11px;color:var(--grey-soft);margin-top:6px; }
+    .notif-actions { display:flex;gap:8px;margin-top:10px; }
+    .notif-meta { flex-shrink:0;text-align:right; }
+    .unread-dot { width:8px;height:8px;border-radius:50%;background:var(--violet);margin-top:6px;margin-left:auto; }
+
+    /* Empty */
+    .notif-empty { text-align:center;padding:80px 20px; }
+    .notif-empty .ei { font-size:64px;margin-bottom:16px; }
+    .notif-empty h3 { font-family:var(--font-display);color:var(--grey-mid);margin-bottom:8px; }
+    .notif-empty p  { font-size:14px;color:var(--grey-soft); }
+  </style>
+  <script src="../js/nav.js"></script>
+</head>
+<body>
+<script>injectNav('notifications');</script>
+
+<div class="sw-main">
+  <div class="sw-topbar">
+    <div>
+      <div class="sw-topbar-title">Notifications</div>
+      <div class="sw-topbar-subtitle">Restez informé en temps réel</div>
+    </div>
+  </div>
+
+  <div class="sw-content" style="max-width:720px">
+
+    <div class="notif-toolbar sw-anim-fadeup">
+      <div class="notif-tabs">
+        <button class="ntab active" onclick="switchTab(this)">Toutes <span class="n-badge">4</span></button>
+        <button class="ntab" onclick="switchTab(this)">Non lues <span class="n-badge">2</span></button>
+        <button class="ntab" onclick="switchTab(this)">Trajets</button>
+        <button class="ntab" onclick="switchTab(this)">Messages</button>
+      </div>
+      <button class="mark-all" onclick="markAll()">Tout marquer lu</button>
+    </div>
+
+    <!-- Aujourd'hui -->
+    <div class="notif-group sw-anim-fadeup sw-anim-delay1">
+      <div class="notif-group-label">Aujourd'hui</div>
+
+      <div class="notif-item unread" onclick="markRead(this)">
+        <div class="notif-icon-wrap ni-match">🤝</div>
+        <div class="notif-body">
+          <div class="notif-title">Nouveau match trouvé !</div>
+          <div class="notif-text">Kokou Adjo propose un trajet depuis Cotonou Centre correspondant à votre itinéraire. Score de compatibilité : 92%.</div>
+          <div class="notif-time">Il y a 12 minutes</div>
+          <div class="notif-actions">
+            <a href="Messagerie.html" class="sw-btn sw-btn-primary sw-btn-sm">Contacter</a>
+            <a href="Recherches.html" class="sw-btn sw-btn-outline sw-btn-sm">Voir le trajet</a>
+          </div>
+        </div>
+        <div class="notif-meta"><div class="unread-dot"></div></div>
+      </div>
+
+      <div class="notif-item unread" onclick="markRead(this)">
+        <div class="notif-icon-wrap ni-msg">💬</div>
+        <div class="notif-body">
+          <div class="notif-title">Nouveau message de Kokou Adjo</div>
+          <div class="notif-text">Super, je serai là à 7h25 !</div>
+          <div class="notif-time">Il y a 30 minutes</div>
+          <div class="notif-actions">
+            <a href="Messagerie.html" class="sw-btn sw-btn-primary sw-btn-sm">Répondre</a>
+          </div>
+        </div>
+        <div class="notif-meta"><div class="unread-dot"></div></div>
+      </div>
+
+    </div>
+
+    <!-- Hier -->
+    <div class="notif-group sw-anim-fadeup sw-anim-delay2">
+      <div class="notif-group-label">Hier</div>
+
+      <div class="notif-item" onclick="markRead(this)">
+        <div class="notif-icon-wrap ni-trajet">🚗</div>
+        <div class="notif-body">
+          <div class="notif-title">Votre trajet a été confirmé</div>
+          <div class="notif-text">Youssouf Kader a confirmé votre place pour le trajet Fidjrossè → Campus IFRI de lundi à 07:45.</div>
+          <div class="notif-time">Hier à 18:32</div>
+        </div>
+      </div>
+
+      <div class="notif-item" onclick="markRead(this)">
+        <div class="notif-icon-wrap ni-system">✅</div>
+        <div class="notif-body">
+          <div class="notif-title">Profil complété à 100%</div>
+          <div class="notif-text">Félicitations ! Votre profil est maintenant complet. Vous pouvez maintenant bénéficier de toutes les fonctionnalités de SHAREWAY.</div>
+          <div class="notif-time">Hier à 09:15</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Cette semaine -->
+    <div class="notif-group sw-anim-fadeup sw-anim-delay3">
+      <div class="notif-group-label">Cette semaine</div>
+
+      <div class="notif-item" onclick="markRead(this)">
+        <div class="notif-icon-wrap ni-match">🎉</div>
+        <div class="notif-body">
+          <div class="notif-title">Bienvenue sur SHAREWAY !</div>
+          <div class="notif-text">Votre compte a été créé avec succès. Commencez dès maintenant à rechercher ou proposer des trajets vers l'IFRI.</div>
+          <div class="notif-time">Il y a 3 jours</div>
+          <div class="notif-actions">
+            <a href="Recherches.html" class="sw-btn sw-btn-ghost sw-btn-sm">Explorer les trajets</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function switchTab(el) {
+    document.querySelectorAll('.ntab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function markRead(el) {
+    el.classList.remove('unread');
+    const dot = el.querySelector('.unread-dot');
+    if (dot) dot.remove();
+  }
+  function markAll() {
+    document.querySelectorAll('.notif-item.unread').forEach(el => markRead(el));
+    document.querySelectorAll('.ntab .n-badge').forEach(b => b.remove());
+  }
+</script>
+</body>
+</html>
